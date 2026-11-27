@@ -1,0 +1,3252 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title> หัวลำโพงจากทุ่งสู่ทาง | ระบายสีดอกลำโพง</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #06070d;
+      overflow-x: hidden;
+      overflow-y: auto;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    #drawingCanvas {
+      touch-action: none;
+    }
+
+    /* พื้นหลังสไตล์ออร่าฟุ้งฝัน (Dreamy Pastel & Grain) */
+    .dreamy-aura-bg {
+      background-color: #090b16;
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(110, 231, 183, 0.42) 0%, transparent 50%),
+        radial-gradient(circle at 82% 20%, rgba(244, 114, 182, 0.4) 0%, transparent 52%),
+        radial-gradient(circle at 75% 80%, rgba(56, 189, 248, 0.42) 0%, transparent 54%),
+        radial-gradient(circle at 22% 82%, rgba(253, 224, 71, 0.36) 0%, transparent 50%),
+        linear-gradient(155deg, #13182b 0%, #1a132c 52%, #0d2229 100%);
+    }
+
+    /* พื้นหลังหน้าแรกโทนสดใส ฟุ้งละมุน สไตล์เดียวกับหน้าความทรงจำ */
+    .intro-bright-aura {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(110, 231, 183, 0.42) 0%, transparent 50%),
+        radial-gradient(circle at 82% 20%, rgba(244, 114, 182, 0.4) 0%, transparent 52%),
+        radial-gradient(circle at 75% 80%, rgba(56, 189, 248, 0.42) 0%, transparent 54%),
+        radial-gradient(circle at 22% 82%, rgba(253, 224, 71, 0.36) 0%, transparent 50%),
+        linear-gradient(155deg, #13182b 0%, #1a132c 52%, #0d2229 100%);
+    }
+
+    /* พื้นหลังหน้าสองโทนสดใส ฟุ้งละมุนเข้ากับหน้าแรกและหน้าสุดท้าย */
+    .coloring-bright-aura {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(110, 231, 183, 0.42) 0%, transparent 50%),
+        radial-gradient(circle at 82% 20%, rgba(244, 114, 182, 0.4) 0%, transparent 52%),
+        radial-gradient(circle at 75% 80%, rgba(56, 189, 248, 0.42) 0%, transparent 54%),
+        radial-gradient(circle at 22% 82%, rgba(253, 224, 71, 0.36) 0%, transparent 50%),
+        linear-gradient(155deg, #13182b 0%, #1a132c 52%, #0d2229 100%);
+    }
+
+    .film-grain {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-8px) scale(1.03); }
+    }
+    .animate-float-slow {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(244, 114, 182, 0.45), 0 0 36px rgba(56, 189, 248, 0.25); }
+      50% { box-shadow: 0 0 28px rgba(244, 114, 182, 0.8), 0 0 50px rgba(167, 243, 208, 0.45); }
+    }
+    .btn-dream-glow {
+      animation: glowPulse 2.8s infinite ease-in-out;
+    }
+
+    @keyframes polaroidEject {
+      0% {
+        transform: translateY(-92%) scale(0.94);
+        opacity: 0.35;
+      }
+      55% {
+        transform: translateY(-18%) scale(0.98);
+        opacity: 1;
+      }
+      82% {
+        transform: translateY(4%) scale(1.01);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0%) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .animate-polaroid-eject {
+      animation: polaroidEject 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* พื้นหลังพาสเทลสดใสฟุ้งละมุนเหมือนหน้าสุดท้าย + ยอดหญ้าขยับได้ */
+    .final-shared-bg {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.25) 0%, transparent 48%),
+        radial-gradient(circle at 82% 24%, rgba(192, 132, 252, 0.24) 0%, transparent 50%),
+        radial-gradient(circle at 52% 45%, rgba(251, 191, 36, 0.14) 0%, transparent 52%),
+        linear-gradient(160deg, #060919 0%, #0f172a 42%, #181230 76%, #071921 100%);
+    }
+  </style>
+</head>
+<body class="w-screen h-screen relative text-white dreamy-aura-bg">
+  <div class="fixed inset-0 film-grain pointer-events-none opacity-45 z-0"></div>
+
+  <!-- พื้นหลังร่วมหน้าแรกและหน้าที่สอง: พาสเทลฟุ้งละมุน + ฟองสบู่ขยับ + ยอดหญ้าพริ้วไหว -->
+  <canvas id="sharedAuraGrassCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-[1]"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 1: หน้าแรก (พื้นหลังสดใส + น้องวัวทำหน้าอ้อนชวนระบายสีดอกไม้)       -->
+  <!-- ===================================================================== -->
+  <section id="pageIntro" class="fixed inset-0 z-30 flex flex-col items-center justify-between pt-8 sm:pt-12 md:pt-14 pb-[58px] sm:pb-[74px] md:pb-[86px] px-4 sm:px-6 text-center transition-all duration-500 overflow-y-auto overflow-x-hidden bg-transparent text-white">
+    <!-- วงแสงออร่าฟุ้งพาสเทลและฟองสบู่โปร่งแสง + ดาว 4 แฉก โทนเดียวกับหน้าสุดท้าย -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden">
+      <div class="absolute -top-12 -left-12 w-60 h-60 sm:w-72 sm:h-72 rounded-full bg-indigo-500/30 blur-3xl"></div>
+      <div class="absolute top-1/4 -right-16 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-purple-500/30 blur-3xl"></div>
+      <div class="absolute -bottom-16 left-1/4 w-80 h-56 sm:w-96 sm:h-64 rounded-full bg-sky-500/25 blur-3xl"></div>
+
+      <!-- ฟองสบู่โปร่งแสง + ดาว 4 แฉกฟุ้งๆ แบบเบาสบายตา -->
+      <div class="hidden sm:flex absolute top-[9%] left-[7%] w-14 h-14 rounded-full border border-pink-400/40 bg-gradient-to-br from-white/75 to-pink-300/35 backdrop-blur-sm items-center justify-center animate-float-slow shadow-lg">
+        <svg class="w-6 h-6 text-orange-400 drop-shadow-[0_0_8px_rgba(251,146,60,0.85)]" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 1L14.5 9.5L23 12L14.5 14.5L12 23L9.5 14.5L1 12L9.5 9.5L12 1Z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- ส่วนบน: หัวข้อหลัก -->
+    <div class="relative z-10 max-w-md sm:max-w-xl lg:max-w-2xl w-full flex flex-col items-center shrink-0">
+      <div class="space-y-1 sm:space-y-1.5">
+        <p class="text-[10px] sm:text-xs md:text-sm tracking-[0.16em] sm:tracking-[0.22em] uppercase text-amber-300 font-bold drop-shadow">
+          HUA LAMPHONG : FROM PASTURE TO PROGRESS
+        </p>
+        <h1 class="text-[clamp(1.75rem,6.5vw,3.15rem)] font-extrabold tracking-tight leading-tight text-white drop-shadow-[0_2px_18px_rgba(253,224,71,0.45)]">
+          หัวลำโพงจากทุ่งสู่ทาง
+        </h1>
+      </div>
+
+      <!-- ปุ่มเริ่มต้น -->
+      <button id="startBtn" class="btn-dream-glow mt-3 sm:mt-4 px-7 py-3 sm:px-10 sm:py-3.5 rounded-full bg-gradient-to-r from-pink-400 via-amber-300 to-emerald-300 text-slate-950 font-extrabold text-sm sm:text-base md:text-lg tracking-wide hover:scale-105 active:scale-95 transition cursor-pointer shadow-xl border border-white/80">
+        ช่วยน้องวัวระบายสี ✨
+      </button>
+    </div>
+
+    <!-- ส่วนล่าง: กรอบคำพูดก้อนเมฆ + น้องวัวขยับลงมาด้านล่างและขยายใหญ่ขึ้น -->
+    <div class="relative z-10 w-full max-w-[94vw] sm:max-w-lg md:max-w-xl flex flex-col items-center shrink-0 mt-auto pt-2">
+      <!-- กรอบคำพูดก้อนเมฆ (Cloud Speech Bubble) -->
+      <div class="relative bg-white/95 backdrop-blur-xl border-2 border-pink-300/80 rounded-[26px] sm:rounded-[34px] px-4 py-3 sm:px-6 sm:py-4 shadow-[0_14px_38px_rgba(244,114,182,0.28)] w-full">
+        <!-- ปุ่มนูนสไตล์ก้อนเมฆรอบกรอบ -->
+        <div class="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white/95 border-t-2 border-l-2 border-pink-300/70 absolute -top-2.5 sm:-top-3 left-6 sm:left-8"></div>
+        <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-white/95 border-t-2 border-r-2 border-pink-300/70 absolute -top-3 sm:-top-3.5 right-7 sm:right-10"></div>
+        <div class="w-4 h-4 sm:w-6 sm:h-6 rounded-full bg-white/95 border-b-2 border-l-2 border-pink-300/70 absolute -bottom-2 sm:-bottom-2.5 left-9 sm:left-12"></div>
+
+        <p class="relative z-10 text-xs sm:text-sm md:text-base text-slate-900 font-bold leading-relaxed">
+          “ฮือออ~ พี่คนสวยหล่อค้าบ ดอกลำโพงของผมยังไม่มีสีเลย มาช่วยเติมสีให้หน่อยได้ไหมค้าบบ~ 🥺💧”
+        </p>
+        <p class="relative z-10 text-[10.5px] sm:text-xs md:text-sm text-slate-600 font-medium leading-relaxed mt-1">
+          “Boohoo~ My little angel’s trumpet flower has no colors yet! Can you help me color it, please? 🥺💧”
+        </p>
+
+        <!-- หางก้อนเมฆชี้ลงไปหาน้องวัว -->
+        <div class="flex flex-col items-center absolute -bottom-4 sm:-bottom-5 left-1/2 -translate-x-1/2 gap-1">
+          <span class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-white border border-pink-300 shadow"></span>
+          <span class="w-2 h-2 rounded-full bg-white border border-pink-300 shadow"></span>
+        </div>
+      </div>
+
+      <!-- น้องวัวขยับดุ๊กดิ๊กอ้อนๆ ขนาดใหญ่ขึ้นเต็มตา -->
+      <div class="w-full max-w-[520px] sm:max-w-[640px] md:max-w-[740px] mt-0.5 sm:mt-1 relative flex items-center justify-center">
+        <canvas id="introCowCanvas" class="w-full h-auto max-h-[40vh] sm:max-h-[42vh] md:max-h-[44vh] object-contain block drop-shadow-[0_12px_24px_rgba(16,185,129,0.28)]"></canvas>
+      </div>
+    </div>
+
+    <!-- เลเยอร์หญ้า รางรถไฟ และขบวนรถไฟยาวเต็มความกว้างหน้าจอแบบ RWD ด้านล่างหน้าแรก -->
+    <canvas id="introFullWidthTrackCanvas" class="fixed inset-x-0 bottom-0 w-screen h-[165px] sm:h-[205px] md:h-[230px] pointer-events-none z-[1] block"></canvas>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 2: หน้าระบายสีดอกลำโพง 5 แฉก                                     -->
+  <!-- ===================================================================== -->
+  <section id="pageColoring" class="fixed inset-0 z-20 flex flex-col justify-between p-2.5 sm:p-4 md:p-5 opacity-0 pointer-events-none transition-opacity duration-500 bg-transparent text-slate-800 overflow-hidden">
+    <!-- แถบด้านบน: ปุ่มย่อ/ขยาย (ซ่อนข้อมูลห้องและข้อความซิงค์หลังบ้าน) -->
+    <header class="w-full max-w-2xl lg:max-w-3xl mx-auto flex items-center justify-between px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-white/85 backdrop-blur-xl border border-pink-200/90 shadow-lg text-slate-800 shrink-0 z-20">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse shrink-0"></span>
+        <span class="text-[11px] sm:text-xs md:text-sm font-bold text-slate-900 truncate">ดอกลำโพง : จากทุ่งสู่ทาง 🌸</span>
+        <span id="roomIndicatorBadge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[10px] font-bold text-slate-700 shrink-0"></span>
+      </div>
+
+      <!-- ปุ่มรีเซ็ต -->
+      <div class="flex items-center gap-1 bg-pink-50/90 px-2 py-1 rounded-xl border border-pink-200/80 text-xs text-slate-800 shrink-0">
+        <button id="zoomOutBtn" class="px-2 py-0.5 hover:text-pink-600 cursor-pointer font-bold">-</button>
+        <span id="zoomLabel" class="w-9 sm:w-10 text-center text-[10px] sm:text-[11px] text-slate-700 font-semibold">100%</span>
+        <button id="zoomInBtn" class="px-2 py-0.5 hover:text-pink-600 cursor-pointer font-bold">+</button>
+        <button id="zoomResetBtn" class="ml-0.5 sm:ml-1 px-1.5 py-0.5 rounded bg-white hover:bg-pink-100 text-[10px] font-semibold border border-pink-200 cursor-pointer">รีเซ็ต</button>
+      </div>
+    </header>
+
+    <!-- น้องวัวแสนซนแอบโผล่มาดูสลับมุมซ้าย-ขวา (ไม่บังพื้นที่ระบายสีตรงกลาง) พร้อมกรอบข้อความก้อนเมฆสุ่มข้อความ -->
+    <div id="peekingCowWidget" class="pointer-events-none fixed top-14 right-2 sm:top-20 sm:right-5 md:right-8 z-30 flex items-start gap-1 sm:gap-2 max-w-[205px] sm:max-w-[285px] md:max-w-[335px] transition-transform duration-300 ease-out will-change-transform">
+      <!-- กรอบข้อความก้อนเมฆ -->
+      <div id="peekingBubble" class="relative bg-white/95 backdrop-blur-xl border-2 border-pink-300/85 rounded-[22px] sm:rounded-[26px] px-2.5 py-2 sm:px-4 sm:py-3 shadow-[0_10px_28px_rgba(244,114,182,0.3)] text-left transition-all duration-300">
+        <div class="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-white/95 border-t-2 border-l-2 border-pink-300/70 absolute -top-2 left-4 sm:left-5"></div>
+        <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white/95 border-t-2 border-r-2 border-pink-300/70 absolute -top-2.5 right-5 sm:right-6"></div>
+        <p id="peekingQuoteTh" class="relative z-10 text-[10px] sm:text-xs font-bold text-slate-900 leading-snug">
+          ผมอยากเห็นแล้วน้าา ว่าพี่ ๆ จะทำให้ผมสีอะไร~ 🥺🎨
+        </p>
+        <p id="peekingQuoteEn" class="relative z-10 text-[8.5px] sm:text-[10px] font-medium text-slate-600 leading-snug mt-0.5">
+          I wanna seeee! What colors will you choose for me? 🥺🎨
+        </p>
+        <!-- จุดหางก้อนเมฆ -->
+        <span id="peekingPointerDot1" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-white border border-pink-300 absolute top-1/2 -right-2.5 sm:-right-3"></span>
+        <span id="peekingPointerDot2" class="w-1.5 h-1.5 rounded-full bg-white border border-pink-300 absolute top-1/2 -right-4 sm:-right-5 mt-1"></span>
+      </div>
+
+      <!-- แคนวาสน้องวัวแอบโผล่หน้ามองตาแป๋ว -->
+      <div id="peekingCowBox" class="w-14 sm:w-20 md:w-24 shrink-0 mt-0.5 sm:mt-1">
+        <canvas id="peekingCowCanvas" class="w-full h-auto block drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]"></canvas>
+      </div>
+    </div>
+
+    <!-- พื้นที่กลาง: แคนวาสระบายสีดอกลำโพง -->
+    <div id="canvasViewport" class="relative flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden my-1 sm:my-2">
+      <div id="zoomContainer" class="transition-transform duration-75 ease-out flex items-center justify-center w-full h-full">
+        <canvas id="drawingCanvas" class="w-[min(64vw,36vh)] h-[min(64vw,36vh)] sm:w-[min(52vw,42vh)] sm:h-[min(52vw,42vh)] md:w-[min(44vw,46vh)] md:h-[min(44vw,46vh)] max-w-[440px] max-h-[440px] cursor-crosshair touch-none drop-shadow-[0_0_32px_rgba(244,114,182,0.45)]"></canvas>
+      </div>
+    </div>
+
+    <!-- แถบเครื่องมือด้านล่าง -->
+    <footer class="w-full max-w-2xl lg:max-w-3xl mx-auto bg-white/90 backdrop-blur-xl border border-pink-200/90 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 md:p-4 shadow-2xl flex flex-col gap-2 sm:gap-3 text-slate-800 shrink-0 z-20">
+      <!-- จานสี + ปุ่มเลือกสีอิสระ -->
+      <div class="flex items-center justify-between gap-2 overflow-x-auto pb-0.5 sm:pb-1">
+        <div id="colorGrid" class="flex items-center gap-1.5 sm:gap-2"></div>
+        <label class="shrink-0 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/80 text-[11px] sm:text-xs font-bold cursor-pointer relative bg-gradient-to-r from-pink-400 via-amber-300 to-emerald-300 text-slate-950 shadow">
+          + สีอิสระ
+          <input id="customColorInput" type="color" value="#ff4d94" class="opacity-0 absolute inset-0 cursor-pointer w-full h-full" />
+        </label>
+      </div>
+
+      <!-- เครื่องมือวาด + ขนาดหัวพู่กัน -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-pink-200/70 pt-2 sm:pt-2.5">
+        <div class="flex items-center gap-1 sm:gap-1.5">
+          <button data-tool="brush" class="tool-btn px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-amber-300 text-slate-950 font-bold text-[11px] sm:text-xs shadow cursor-pointer">พู่กัน</button>
+          <button data-tool="fill" class="tool-btn px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-slate-800 border border-pink-200/80 font-medium text-[11px] sm:text-xs cursor-pointer">เทสี</button>
+          <button data-tool="eraser" class="tool-btn px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-slate-800 border border-pink-200/80 font-medium text-[11px] sm:text-xs cursor-pointer">ยางลบ</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <span class="text-[10px] sm:text-[11px] text-slate-700 font-medium">ขนาดหัว:</span>
+          <input id="brushSizeSlider" type="range" min="6" max="50" value="20" class="w-16 sm:w-24 md:w-28 accent-pink-500 cursor-pointer" />
+          <div id="brushPreviewDot" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-pink-500 border border-slate-700 shrink-0"></div>
+        </div>
+      </div>
+
+      <!-- ปุ่มย้อนกลับ / ล้างใหม่ / ส่งขึ้นจอโปรเจกเตอร์ -->
+      <div class="flex items-center justify-between gap-1.5 sm:gap-2 border-t border-pink-200/70 pt-2 sm:pt-2.5">
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button id="undoBtn" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-slate-800 text-[11px] sm:text-xs font-medium border border-pink-200/80 cursor-pointer">↩ ย้อนกลับ</button>
+          <button id="resetPadBtn" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] sm:text-xs font-medium border border-rose-200 cursor-pointer">ล้างสีใหม่</button>
+        </div>
+
+        <button id="sendToWallBtn" class="btn-dream-glow flex-1 sm:flex-none px-3.5 py-2 sm:px-6 sm:py-2.5 rounded-2xl bg-gradient-to-r from-pink-400 via-amber-300 to-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl hover:scale-[1.02] active:scale-95 transition cursor-pointer truncate">
+          ส่งดอกไม้ขึ้นจอโปรเจกเตอร์ 🐮🌸
+        </button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PAGE 3: หน้าความทรงจำ (ขยายเต็มจอ + ดอกไม้ลอยรอบน้องวัว + เมฆ 7 ข้อความ)  -->
+  <!-- ===================================================================== -->
+  <section id="pageMemory" class="fixed inset-0 z-20 w-screen h-screen overflow-hidden opacity-0 pointer-events-none transition-opacity duration-500">
+    <!-- แคนวาสเต็มจอ 100% ไม่มีกรอบกักพื้นที่ -->
+    <canvas id="memoryCanvas" class="fixed inset-0 w-full h-full block"></canvas>
+
+    <!-- กรอบคำพูดก้อนเมฆสุ่ม 7 ข้อความ (ไทย + อังกฤษ) ด้านบน -->
+    <div id="memorySpeechCloud" class="fixed top-[10vh] sm:top-[12vh] md:top-[13vh] left-1/2 -translate-x-1/2 z-30 w-[92vw] max-w-md sm:max-w-lg bg-white/95 backdrop-blur-xl border-2 border-pink-300/90 rounded-[28px] sm:rounded-[34px] px-4 py-2.5 sm:px-6 sm:py-4 shadow-[0_14px_38px_rgba(244,114,182,0.35)] text-center pointer-events-none transition-all duration-300">
+      <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/95 border-t-2 border-l-2 border-pink-300/70 absolute -top-2.5 sm:-top-3 left-6 sm:left-8"></div>
+      <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/95 border-t-2 border-r-2 border-pink-300/70 absolute -top-3 sm:-top-3.5 right-7 sm:right-9"></div>
+      <p id="memoryQuoteTh" class="relative z-10 text-[11px] sm:text-sm md:text-base font-extrabold text-slate-900 leading-snug">
+        ว้าวว~ ดอกลำโพงของพี่ ๆ สวยมากเลยค้าบ! 🥺🌷
+      </p>
+      <p id="memoryQuoteEn" class="relative z-10 text-[9.5px] sm:text-xs md:text-sm font-semibold text-slate-600 leading-snug mt-0.5 sm:mt-1">
+        Woww~ Your angel's trumpet flower looks beautiful! 🥺🌷
+      </p>
+      <div class="flex flex-col items-center absolute -bottom-3.5 sm:-bottom-4 left-1/2 -translate-x-1/2 gap-1">
+        <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-white border border-pink-300 shadow"></span>
+        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white border border-pink-300 shadow"></span>
+      </div>
+    </div>
+
+    <!-- ปุ่มบันทึกภาพและวาดใหม่ลอยด้านล่างแบบโปร่งแสงกลืนกับฉากเต็มจอ -->
+    <div class="fixed bottom-3 sm:bottom-6 left-1/2 -translate-x-1/2 z-30 w-[94vw] max-w-md sm:max-w-lg grid grid-cols-3 gap-1.5 sm:gap-2">
+      <button id="saveMemoryBtn" class="py-2.5 sm:py-3 px-2 rounded-xl sm:rounded-2xl bg-amber-300/95 hover:bg-amber-200 text-slate-950 font-bold text-[11px] sm:text-sm shadow-xl transition cursor-pointer border border-white/70 truncate">
+        📸 บันทึกภาพ
+      </button>
+      <button id="drawAgainBtn" class="py-2.5 sm:py-3 px-2 rounded-xl sm:rounded-2xl bg-slate-900/75 hover:bg-slate-900/90 backdrop-blur-md text-white font-semibold text-[11px] sm:text-sm border border-white/25 shadow-xl transition cursor-pointer truncate">
+        🎨 วาดใหม่อีกรอบ
+      </button>
+      <button id="backToIntroBtn" class="py-2.5 sm:py-3 px-2 rounded-xl sm:rounded-2xl bg-white/85 hover:bg-white backdrop-blur-md text-slate-900 font-bold text-[11px] sm:text-sm border border-pink-200 shadow-xl transition cursor-pointer truncate">
+        🏠 กลับหน้าแรก
+      </button>
+    </div>
+  </section>
+
+  <!-- โมดอลแสดงตัวอย่างภาพความทรงจำที่ใส่กรอบเรียบร้อยแล้ว + อนิเมชั่นปริ้นออกจากตู้โพลารอยด์ -->
+  <div id="framedPreviewModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300">
+    <div class="relative w-full max-w-md sm:max-w-lg bg-white/95 rounded-3xl p-4 sm:p-5 shadow-2xl border-2 border-pink-300 text-slate-900 flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <h3 id="framedDeviceBadge" class="text-xs sm:text-sm font-extrabold text-slate-800">กำลังปริ้นภาพโพลารอยด์...</h3>
+        </div>
+        <button id="closeFramedModalBtn" class="w-8 h-8 rounded-full bg-pink-100 hover:bg-pink-200 text-slate-800 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <!-- ตู้ Photo Booth ด้านบน + ช่องปริ้นภาพโพลารอยด์ค่อยๆ เลื่อนออกมา -->
+      <div class="w-full flex flex-col items-center">
+        <div class="w-[92%] h-7 sm:h-8 rounded-t-2xl bg-gradient-to-r from-pink-400 via-amber-300 to-emerald-300 p-1 shadow-md flex flex-col items-center justify-end border-x-2 border-t-2 border-white">
+          <div class="w-[88%] h-2.5 rounded-full bg-slate-900 shadow-inner border border-slate-700"></div>
+        </div>
+        <div class="w-full max-h-[58vh] overflow-hidden rounded-b-2xl border-x border-b border-pink-200 bg-gradient-to-b from-slate-900/10 via-amber-50/60 to-pink-50/70 flex items-center justify-center p-2.5 pt-1 shadow-inner">
+          <div id="polaroidEjectWrapper" class="w-full flex items-center justify-center">
+            <img id="framedPreviewImg" alt="ภาพความทรงจำใส่กรอบ" class="max-w-full max-h-[54vh] w-auto h-auto object-contain rounded-xl shadow-[0_14px_30px_rgba(15,23,42,0.28)]" />
+          </div>
+        </div>
+      </div>
+
+      
+
+      <div class="w-full grid grid-cols-2 gap-2">
+        <button id="downloadFramedAgainBtn" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-pink-400 via-amber-300 to-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow cursor-pointer">
+          💾 บันทึกลงอัลบั้มอีกครั้ง
+        </button>
+        <button id="doneFramedModalBtn" class="py-2.5 px-3 rounded-xl bg-slate-900 text-white font-semibold text-xs sm:text-sm shadow cursor-pointer">
+          เสร็จสิ้น ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast แจ้งเตือน -->
+  <div id="toastMsg" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow-2xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-3">
+    บันทึกภาพความทรงจำลงเครื่องแล้ว! 🌸
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- REAL-TIME SYNC & INTERACTIVE SCRIPT                                   -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const LOGICAL_SIZE = 500;
+    const urlParams = new URLSearchParams(window.location.search);
+    const ROOM_CODE = (urlParams.get('room') || 'HUALAMPHONG').toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'HUALAMPHONG';
+
+    const state = {
+      roomCode: ROOM_CODE,
+      currentColor: '#ec4899',
+      brushSize: 20,
+      toolMode: 'brush',
+      isDrawing: false,
+      lastX: 0,
+      lastY: 0,
+      undoStack: [],
+      baseLayer: document.createElement('canvas'),
+      paintLayer: document.createElement('canvas'),
+      // Zoom & Pan State
+      zoom: 1,
+      panX: 0,
+      panY: 0,
+      isRightMouseZooming: false,
+      zoomStartY: 0,
+      zoomStartScale: 1,
+      pinchStartDist: 0,
+      pinchStartScale: 1,
+      // Memory Animation State
+      memoryAnimId: null,
+      memoryStartTime: 0,
+      savedFlowerImg: null
+    };
+
+    const baseCtx = state.baseLayer.getContext('2d');
+    const paintCtx = state.paintLayer.getContext('2d');
+
+    // DOM Elements
+    const pageIntro = document.getElementById('pageIntro');
+    const pageColoring = document.getElementById('pageColoring');
+    const pageMemory = document.getElementById('pageMemory');
+    const startBtn = document.getElementById('startBtn');
+    const introCowCanvas = document.getElementById('introCowCanvas');
+    const iCtx = introCowCanvas.getContext('2d');
+    const introFullWidthTrackCanvas = document.getElementById('introFullWidthTrackCanvas');
+    const fwCtx = introFullWidthTrackCanvas ? introFullWidthTrackCanvas.getContext('2d') : null;
+    const peekingCowCanvas = document.getElementById('peekingCowCanvas');
+    const pkCtx = peekingCowCanvas.getContext('2d');
+    const peekingCowWidget = document.getElementById('peekingCowWidget');
+    const peekingCowBox = document.getElementById('peekingCowBox');
+    const peekingPointerDot1 = document.getElementById('peekingPointerDot1');
+    const peekingPointerDot2 = document.getElementById('peekingPointerDot2');
+    const peekingBubble = document.getElementById('peekingBubble');
+    const peekingQuoteTh = document.getElementById('peekingQuoteTh');
+    const peekingQuoteEn = document.getElementById('peekingQuoteEn');
+
+    const sharedAuraGrassCanvas = document.getElementById('sharedAuraGrassCanvas');
+    const sCtx = sharedAuraGrassCanvas ? sharedAuraGrassCanvas.getContext('2d') : null;
+
+    const memoryQuoteTh = document.getElementById('memoryQuoteTh');
+    const memoryQuoteEn = document.getElementById('memoryQuoteEn');
+    const memorySpeechCloud = document.getElementById('memorySpeechCloud');
+    const drawingCanvas = document.getElementById('drawingCanvas');
+    const dCtx = drawingCanvas.getContext('2d');
+    const canvasViewport = document.getElementById('canvasViewport');
+    const zoomContainer = document.getElementById('zoomContainer');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomResetBtn = document.getElementById('zoomResetBtn');
+    const zoomLabel = document.getElementById('zoomLabel');
+    const roomIndicatorBadge = document.getElementById('roomIndicatorBadge');
+
+    if (roomIndicatorBadge) {
+      roomIndicatorBadge.textContent = `จอฉาย: ${state.roomCode}`;
+    }
+
+    const colorGrid = document.getElementById('colorGrid');
+    const customColorInput = document.getElementById('customColorInput');
+    const brushSizeSlider = document.getElementById('brushSizeSlider');
+    const brushPreviewDot = document.getElementById('brushPreviewDot');
+    const undoBtn = document.getElementById('undoBtn');
+    const resetPadBtn = document.getElementById('resetPadBtn');
+    const sendToWallBtn = document.getElementById('sendToWallBtn');
+
+    const memoryCanvas = document.getElementById('memoryCanvas');
+    const mCtx = memoryCanvas.getContext('2d');
+    const saveMemoryBtn = document.getElementById('saveMemoryBtn');
+    const drawAgainBtn = document.getElementById('drawAgainBtn');
+    const backToIntroBtn = document.getElementById('backToIntroBtn');
+    const toastMsg = document.getElementById('toastMsg');
+    const framedPreviewModal = document.getElementById('framedPreviewModal');
+    const framedPreviewImg = document.getElementById('framedPreviewImg');
+    const polaroidEjectWrapper = document.getElementById('polaroidEjectWrapper');
+    const framedDeviceBadge = document.getElementById('framedDeviceBadge');
+    const closeFramedModalBtn = document.getElementById('closeFramedModalBtn');
+    const downloadFramedAgainBtn = document.getElementById('downloadFramedAgainBtn');
+    const doneFramedModalBtn = document.getElementById('doneFramedModalBtn');
+
+    let lastFramedDataUrl = '';
+    let lastFramedFilename = 'Hua-Lamphong-Memory.png';
+
+    // =========================================================================
+    // 1. ระบบซิงค์หลังบ้านเชื่อมต่อกับจอโปรเจกเตอร์แบบเรียลไทม์ (ส่งปุ๊บ ขึ้นปั๊บ)
+    // =========================================================================
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel(`hualamphong_room_${state.roomCode}`) : null;
+    const bcAll = ('BroadcastChannel' in window) ? new BroadcastChannel('hualamphong_room_ALL') : null;
+    let db = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'hualamphong-floating-flowers';
+
+    async function initCloudSync() {
+      try {
+        if (typeof __firebase_config === 'undefined') return;
+        const fbApp = initializeApp(JSON.parse(__firebase_config));
+        const auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+      } catch (e) {}
+    }
+
+    async function sendFlowerRealTime(dataUrl) {
+      const id = `fl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const payload = {
+        type: 'ADD_FLOWER',
+        id,
+        roomCode: state.roomCode,
+        dataUrl,
+        createdAt: Date.now()
+      };
+
+      // 1. ส่งผ่าน BroadcastChannel ทั้งห้องเฉพาะและห้องกลาง
+      if (bc) {
+        try { bc.postMessage(payload); } catch (e) {}
+      }
+      if (bcAll) {
+        try { bcAll.postMessage(payload); } catch (e) {}
+      }
+
+      // 2. ส่งผ่าน LocalStorage Sync Key (ทั้งคีย์หลัก คีย์สำรองล่าสุด และคีย์กลาง)
+      try {
+        const serialized = JSON.stringify(payload);
+        localStorage.setItem(`hualamphong_sync_${state.roomCode}`, serialized);
+        localStorage.setItem(`hualamphong_latest_flower_${state.roomCode}`, serialized);
+        localStorage.setItem('hualamphong_latest_flower_GLOBAL', serialized);
+      } catch (e) {}
+
+      // 3. ส่งผ่าน Cloud Firestore ไปยัง Collection ของห้องโปรเจกเตอร์แบบเรียลไทม์
+      if (db && currentUser) {
+        try {
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', `flowers_${state.roomCode}`);
+          await addDoc(colRef, { dataUrl, createdAt: Date.now() });
+        } catch (e) {}
+      }
+    }
+
+    // =========================================================================
+    // 2. การสลับหน้า (หน้าแรก -> หน้าระบายสี -> หน้าอนิเมชั่นความทรงจำ)
+    // =========================================================================
+    function showPage(pageName) {
+      [pageIntro, pageColoring, pageMemory].forEach(sec => {
+        sec.classList.add('opacity-0', 'pointer-events-none');
+      });
+
+      if (pageName === 'intro') {
+        pageIntro.classList.remove('opacity-0', 'pointer-events-none');
+        stopPeekingCowAnimation();
+        stopMemoryQuoteRotation();
+        startSharedAuraGrassAnimation();
+        startIntroCowAnimation();
+      } else if (pageName === 'coloring') {
+        pageColoring.classList.remove('opacity-0', 'pointer-events-none');
+        stopMemoryQuoteRotation();
+        resetZoom();
+        startSharedAuraGrassAnimation();
+        startPeekingCowAnimation();
+      } else if (pageName === 'memory') {
+        stopPeekingCowAnimation();
+        stopSharedAuraGrassAnimation();
+        pageMemory.classList.remove('opacity-0', 'pointer-events-none');
+        startMemoryQuoteRotation();
+      }
+    }
+
+    // อนิเมชั่นพื้นหลังหน้าสุดท้าย (ออร่าพาสเทล + ฟองสบู่ลอยขยับ + ยอดหญ้าพริ้วไหว) สำหรับหน้า 1 และหน้า 2
+    let sharedAuraAnimId = null;
+    function resizeSharedAuraCanvas() {
+      if (!sharedAuraGrassCanvas) return;
+      sharedAuraGrassCanvas.width = Math.max(1, window.innerWidth);
+      sharedAuraGrassCanvas.height = Math.max(1, window.innerHeight);
+    }
+
+    function startSharedAuraGrassAnimation() {
+      if (!sharedAuraGrassCanvas || !sCtx) return;
+      resizeSharedAuraCanvas();
+      if (sharedAuraAnimId) cancelAnimationFrame(sharedAuraAnimId);
+
+      const bubbles = [
+        { xR: 0.14, yR: 0.22, rR: 0.072, tint: 'rgba(244, 114, 182, 0.34)', starColor: '#fb923c', dx: 18, dy: 14, phase: 0.2, freq: 1.9 },
+        { xR: 0.85, yR: 0.28, rR: 0.064, tint: 'rgba(167, 243, 208, 0.36)', starColor: '#fde047', dx: 16, dy: 12, phase: 1.7, freq: 1.7 },
+        { xR: 0.18, yR: 0.62, rR: 0.056, tint: 'rgba(56, 189, 248, 0.32)', starColor: '#f472b6', dx: 14, dy: 15, phase: 3.1, freq: 2.1 },
+        { xR: 0.82, yR: 0.65, rR: 0.06, tint: 'rgba(192, 132, 252, 0.32)', starColor: '#34d399', dx: 15, dy: 13, phase: 4.4, freq: 1.8 }
+      ];
+
+      const startT = performance.now();
+      function renderSharedAura(now) {
+        const elapsed = (now - startT) / 1000;
+        const w = sharedAuraGrassCanvas.width;
+        const h = sharedAuraGrassCanvas.height;
+        const minDim = Math.min(w, h);
+        sCtx.clearRect(0, 0, w, h);
+
+        // พื้นหลังไล่สีฟุ้งละมุนเหมือนหน้าสุดท้าย
+        const bgGrad = sCtx.createLinearGradient(0, 0, w * 0.9, h);
+        bgGrad.addColorStop(0, '#050816');
+        bgGrad.addColorStop(0.38, '#0f172a');
+        bgGrad.addColorStop(0.72, '#1a1438');
+        bgGrad.addColorStop(1, '#071b24');
+        sCtx.fillStyle = bgGrad;
+        sCtx.fillRect(0, 0, w, h);
+
+        // วงออร่าฟุ้งพาสเทลและเนินหญ้าด้านล่างกว้างเต็มจอ (ใช้ Radial Gradient เพื่อให้เบลอฟุ้งบน iPhone/iPad Safari)
+        sCtx.save();
+        const drawSoftAuraOrb = (cx, cy, r, cInner, cMid) => {
+          const g = sCtx.createRadialGradient(cx, cy, 0, cx, cy, r);
+          g.addColorStop(0, cInner);
+          g.addColorStop(0.55, cMid);
+          g.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          sCtx.fillStyle = g;
+          sCtx.beginPath();
+          sCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          sCtx.fill();
+        };
+
+        drawSoftAuraOrb(w * 0.2, h * 0.2, minDim * 0.56, 'rgba(99, 102, 241, 0.34)', 'rgba(99, 102, 241, 0.12)');
+        drawSoftAuraOrb(w * 0.82, h * 0.24, minDim * 0.56, 'rgba(236, 72, 153, 0.28)', 'rgba(236, 72, 153, 0.1)');
+        drawSoftAuraOrb(w * 0.5, h * 0.44, minDim * 0.54, 'rgba(56, 189, 248, 0.25)', 'rgba(56, 189, 248, 0.08)');
+
+        // พระจันทร์เสี้ยวส่องแสงนวลบนท้องฟ้ายามค่ำคืน
+        const moonX = w * 0.85;
+        const moonY = h * 0.14;
+        const moonR = Math.max(24, minDim * 0.042);
+        sCtx.save();
+        sCtx.shadowColor = 'rgba(254, 240, 138, 0.85)';
+        sCtx.shadowBlur = 28;
+        sCtx.fillStyle = '#fef9c3';
+        sCtx.beginPath();
+        sCtx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+        sCtx.fill();
+        sCtx.shadowBlur = 0;
+        sCtx.fillStyle = '#0f172a';
+        sCtx.beginPath();
+        sCtx.arc(moonX - moonR * 0.36, moonY - moonR * 0.22, moonR * 0.86, 0, Math.PI * 2);
+        sCtx.fill();
+        sCtx.restore();
+
+        // หมู่ดาวระยิบระยับบนท้องฟ้ากลางคืน
+        for (let stIdx = 0; stIdx < 58; stIdx++) {
+          const sx = ((stIdx * 197.3) % 100) / 100 * w;
+          const sy = ((stIdx * 89.7) % 68) / 100 * h;
+          const sr = (stIdx % 4 === 0) ? 2.8 : ((stIdx % 2 === 0) ? 2.0 : 1.4);
+          const sAlpha = 0.45 + 0.55 * Math.abs(Math.sin(elapsed * (1.8 + (stIdx % 4) * 0.5) + stIdx));
+          sCtx.save();
+          sCtx.shadowColor = stIdx % 3 === 0 ? 'rgba(254, 240, 138, 0.9)' : 'rgba(255, 255, 255, 0.85)';
+          sCtx.shadowBlur = stIdx % 4 === 0 ? 8 : 4;
+          sCtx.fillStyle = stIdx % 3 === 0 ? `rgba(254, 240, 138, ${sAlpha})` : `rgba(255, 255, 255, ${sAlpha})`;
+          sCtx.beginPath();
+          sCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+          sCtx.fill();
+          if (stIdx % 7 === 0) {
+            drawFourPointStar(sCtx, sx, sy, sr * 3.2, sr * 0.85, stIdx % 2 === 0 ? '#fef08a' : '#ffffff', sAlpha);
+          }
+          sCtx.restore();
+        }
+
+        const grassGrad = sCtx.createLinearGradient(0, h * 0.68, 0, h);
+        grassGrad.addColorStop(0, 'rgba(6, 78, 59, 0)');
+        grassGrad.addColorStop(0.32, 'rgba(6, 95, 70, 0.72)');
+        grassGrad.addColorStop(0.7, 'rgba(4, 120, 87, 0.92)');
+        grassGrad.addColorStop(1, 'rgba(2, 44, 34, 0.98)');
+        sCtx.fillStyle = grassGrad;
+        sCtx.fillRect(0, h * 0.68, w, h * 0.32);
+        sCtx.restore();
+
+        // ฟองสบู่โปร่งแสง + ดาว 4 แฉกด้านในลอยขยับไปมาทั่วจอ
+        bubbles.forEach((b, idx) => {
+          const bx = b.xR * w + Math.sin(elapsed * b.freq + b.phase) * b.dx;
+          const by = b.yR * h + Math.cos(elapsed * (b.freq * 0.9) + b.phase) * b.dy;
+          const r = minDim * b.rR * (1 + Math.sin(elapsed * 3.1 + idx) * 0.05);
+          drawDreamyBubble(sCtx, bx, by, r, b.tint);
+          drawFourPointStar(sCtx, bx, by, r * 0.36, r * 0.09, b.starColor, 0.85);
+        });
+
+        // เพิ่มดาว 4 แฉกที่ขยับมีชีวิตชีวาในหน้าแรก
+        if (!pageIntro.classList.contains('opacity-0')) {
+          const fullScreenIntroStars = [
+            { xR: 0.06, yR: 0.28, size: 11, color: '#f472b6', spd: 2.4, ph: 0.3 },
+            { xR: 0.94, yR: 0.29, size: 12, color: '#fbbf24', spd: 2.7, ph: 1.5 },
+            { xR: 0.22, yR: 0.24, size: 9, color: '#38bdf8', spd: 2.1, ph: 2.8 },
+            { xR: 0.78, yR: 0.23, size: 10, color: '#34d399', spd: 2.5, ph: 3.9 },
+            { xR: 0.18, yR: 0.56, size: 11, color: '#c084fc', spd: 2.2, ph: 4.4 },
+            { xR: 0.82, yR: 0.55, size: 11, color: '#fb7185', spd: 2.6, ph: 5.2 },
+            { xR: 0.48, yR: 0.31, size: 9, color: '#f59e0b', spd: 2.9, ph: 1.9 },
+            { xR: 0.07, yR: 0.84, size: 10, color: '#fde047', spd: 2.3, ph: 3.1 },
+            { xR: 0.93, yR: 0.83, size: 10, color: '#f472b6', spd: 2.4, ph: 4.7 }
+          ];
+          fullScreenIntroStars.forEach((st, idx) => {
+            const sx = st.xR * w + Math.sin(elapsed * st.spd + st.ph) * 16;
+            const sy = st.yR * h + Math.cos(elapsed * st.spd * 1.15 + st.ph) * 12;
+            const alpha = 0.45 + 0.55 * Math.abs(Math.sin(elapsed * 3.1 + idx));
+            drawFourPointStar(sCtx, sx, sy, st.size, st.size * 0.28, st.color, alpha);
+          });
+        }
+
+        sharedAuraAnimId = requestAnimationFrame(renderSharedAura);
+      }
+      sharedAuraAnimId = requestAnimationFrame(renderSharedAura);
+    }
+
+    function stopSharedAuraGrassAnimation() {
+      if (sharedAuraAnimId) {
+        cancelAnimationFrame(sharedAuraAnimId);
+        sharedAuraAnimId = null;
+      }
+    }
+
+    // ข้อความสุ่มของน้องวัวแสนซนแอบดูสลับซ้ายขวาในหน้าสอง พร้อมอารมณ์สีหน้าตามข้อความ
+    const PEEKING_QUOTES = [
+      {
+        th: 'ผมอยากเห็นแล้วน้าา ว่าพี่ ๆ จะทำให้ผมสีอะไร~ 🥺🎨',
+        en: 'I wanna seeee! What colors will you choose for me? 🥺🎨',
+        mood: 'pleading'
+      },
+      {
+        th: 'แอบโผล่มาดูซะหน่อยย พี่ ๆ วาดถึงไหนแล้วค้าบ~ 👀✨',
+        en: 'Sneaking a little peek! How is your flower going? 👀✨',
+        mood: 'curious'
+      },
+      {
+        th: 'ดุ๊กดิ๊ก ๆ ~ ผมตื่นเต้นจนอยู่ไม่สุขแล้วน้าา! 🤩🌸',
+        en: "Wiggle wiggle~ I'm way too excited to sit still! 🤩🌸",
+        mood: 'starry'
+      },
+      {
+        th: 'พี่ ๆ ต้องวาดออกมาสวยมากแน่ ๆ เลยใช่มั้ยค้าบ~ 🥰',
+        en: "I'm sure yours will look sooo pretty, right? 🥰",
+        mood: 'loving'
+      },
+      {
+        th: 'ว้าววว~ สีนี้น่ารักจังเลยค้าบบบ ผมชอบมากกก! 😍💖',
+        en: 'Woooow~ That color is so cute! I love it so much! 😍💖',
+        mood: 'heartEyes'
+      },
+      {
+        th: 'ฮิฮิ~ ลุ้นจังเลยค้าบ ดอกลำโพงใกล้เสร็จรึยังน้าา~ 😆🌷',
+        en: 'Hehe~ So exciting! Is the flower almost ready? 😆🌷',
+        mood: 'laugh'
+      },
+      {
+        th: 'โอ้โห~ ฝีมือพี่ ๆ สุดยอดไปเลยค้าบบบ! 😲✨',
+        en: 'Whoa~ Your coloring skills are amazing! 😲✨',
+        mood: 'amazed'
+      }
+    ];
+
+    let peekingAnimId = null;
+    let peekingQuoteTimer = null;
+    let peekingSideTimer = null;
+    let lastPeekingQuoteIdx = -1;
+    let currentPeekingMood = 'pleading';
+    let peekingSide = 'right'; // 'left' หรือ 'right'
+
+    function applyPeekingSideLayout(side) {
+      peekingSide = side;
+      if (!peekingCowWidget || !peekingCowBox || !peekingPointerDot1 || !peekingPointerDot2) return;
+      if (side === 'left') {
+        peekingCowWidget.classList.remove('right-2', 'sm:right-5', 'md:right-8');
+        peekingCowWidget.classList.add('left-2', 'sm:left-5', 'md:left-8');
+        peekingCowBox.classList.add('order-first');
+        peekingPointerDot1.classList.remove('-right-2.5', 'sm:-right-3');
+        peekingPointerDot1.classList.add('-left-2.5', 'sm:-left-3');
+        peekingPointerDot2.classList.remove('-right-4', 'sm:-right-5');
+        peekingPointerDot2.classList.add('-left-4', 'sm:-left-5');
+      } else {
+        peekingCowWidget.classList.remove('left-2', 'sm:left-5', 'md:left-8');
+        peekingCowWidget.classList.add('right-2', 'sm:right-5', 'md:right-8');
+        peekingCowBox.classList.remove('order-first');
+        peekingPointerDot1.classList.remove('-left-2.5', 'sm:-left-3');
+        peekingPointerDot1.classList.add('-right-2.5', 'sm:-right-3');
+        peekingPointerDot2.classList.remove('-left-4', 'sm:-left-5');
+        peekingPointerDot2.classList.add('-right-4', 'sm:-right-5');
+      }
+    }
+
+    function pickNextPeekingQuote() {
+      if (!peekingQuoteTh || !peekingQuoteEn) return;
+      let nextIdx = Math.floor(Math.random() * PEEKING_QUOTES.length);
+      if (nextIdx === lastPeekingQuoteIdx) {
+        nextIdx = (nextIdx + 1) % PEEKING_QUOTES.length;
+      }
+      lastPeekingQuoteIdx = nextIdx;
+      const item = PEEKING_QUOTES[nextIdx];
+      currentPeekingMood = item.mood || 'pleading';
+
+      if (peekingBubble) {
+        peekingBubble.style.transform = 'scale(0.95)';
+        setTimeout(() => {
+          peekingQuoteTh.textContent = item.th;
+          peekingQuoteEn.textContent = item.en;
+          peekingBubble.style.transform = 'scale(1)';
+        }, 120);
+      } else {
+        peekingQuoteTh.textContent = item.th;
+        peekingQuoteEn.textContent = item.en;
+      }
+    }
+
+    function startPeekingCowAnimation() {
+      if (!peekingCowCanvas || !pkCtx) return;
+      peekingCowCanvas.width = 210;
+      peekingCowCanvas.height = 200;
+      stopPeekingCowAnimation();
+      pickNextPeekingQuote();
+      applyPeekingSideLayout('right');
+
+      peekingQuoteTimer = setInterval(pickNextPeekingQuote, 4200);
+      peekingSideTimer = setInterval(() => {
+        applyPeekingSideLayout(peekingSide === 'right' ? 'left' : 'right');
+      }, 6500);
+
+      const startT = performance.now();
+      function renderPeekingCow(now) {
+        const elapsed = (now - startT) / 1000;
+        const w = peekingCowCanvas.width;
+        const h = peekingCowCanvas.height;
+        pkCtx.clearRect(0, 0, w, h);
+
+        // ท่าทางเด็กซน: สลับช่วงแอบดูปกติ -> ยื่นหน้าเข้ามาใกล้จอ -> โฉบเอียงตัวเข้าใกล้ดอกไม้ตรงกลาง
+        const cycle = elapsed % 9.0;
+        let closeUpFactor = 0; // ยื่นหน้าเข้ามาใกล้จอ
+        let flowerPeekFactor = 0; // โฉบเข้าใกล้ดอกลำโพงตรงกลาง
+
+        if (cycle > 1.8 && cycle < 4.2) {
+          closeUpFactor = Math.sin(((cycle - 1.8) / 2.4) * Math.PI);
+        } else if (cycle > 5.2 && cycle < 7.8) {
+          flowerPeekFactor = Math.sin(((cycle - 5.2) / 2.6) * Math.PI);
+        }
+
+        // ขยับทั้งวิดเจ็ตโฉบเข้าใกล้ดอกไม้ตรงกลางเบาๆ แบบไม่บังเส้นร่างดอกไม้
+        if (peekingCowWidget) {
+          const isMobile = window.innerWidth < 640;
+          const dirToFlower = peekingSide === 'right' ? -1 : 1;
+          const shiftX = dirToFlower * flowerPeekFactor * (isMobile ? 22 : 44);
+          const shiftY = flowerPeekFactor * (isMobile ? 34 : 58) - closeUpFactor * 6;
+          const widgetScale = 1 + closeUpFactor * 0.14;
+          peekingCowWidget.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) scale(${widgetScale.toFixed(3)})`;
+        }
+
+        const bounce = Math.sin(elapsed * 5.8) * 6 + Math.abs(Math.sin(elapsed * 2.9)) * -4;
+        const curiousLean = flowerPeekFactor * (peekingSide === 'right' ? -0.24 : 0.24);
+        const tilt = Math.sin(elapsed * 3.8) * 0.12 + curiousLean;
+        const earFlutter = Math.sin(elapsed * 9.5) * 0.22;
+        const headZoom = 1 + closeUpFactor * 0.24 + flowerPeekFactor * 0.08;
+
+        pkCtx.save();
+        pkCtx.translate(w * 0.52, h * 0.58 + bounce);
+        pkCtx.scale(headZoom, headZoom);
+        if (peekingSide === 'left') {
+          pkCtx.scale(-1, 1);
+        }
+        pkCtx.rotate(tilt);
+
+        // หูซ้าย-ขวา
+        pkCtx.fillStyle = '#e2e8f0';
+        pkCtx.beginPath();
+        pkCtx.ellipse(-52, -32, 16, 10, -0.4 + earFlutter, 0, Math.PI * 2);
+        pkCtx.ellipse(42, -36, 16, 10, 0.4 - earFlutter, 0, Math.PI * 2);
+        pkCtx.fill();
+
+        // เขาเล็กๆ สีน้ำตาลทั้งสองข้าง
+        pkCtx.fillStyle = '#b48a64';
+        pkCtx.beginPath();
+        pkCtx.moveTo(-30, -48);
+        pkCtx.quadraticCurveTo(-24, -66, -18, -52);
+        pkCtx.closePath();
+        pkCtx.fill();
+
+        pkCtx.beginPath();
+        pkCtx.moveTo(22, -50);
+        pkCtx.quadraticCurveTo(18, -68, 12, -53);
+        pkCtx.closePath();
+        pkCtx.fill();
+
+        // หัวกลมโตสีขาวนวล
+        const headGrad = pkCtx.createRadialGradient(-16, -20, 8, -4, -6, 62);
+        headGrad.addColorStop(0, '#ffffff');
+        headGrad.addColorStop(0.75, '#e2e8f0');
+        headGrad.addColorStop(1, '#cbd5e1');
+        pkCtx.fillStyle = headGrad;
+        pkCtx.beginPath();
+        pkCtx.ellipse(-4, -4, 56, 52, 0, 0, Math.PI * 2);
+        pkCtx.fill();
+
+        // ลายจุดวัว
+        pkCtx.fillStyle = 'rgba(71, 85, 105, 0.78)';
+        pkCtx.beginPath();
+        pkCtx.ellipse(-26, -18, 17, 12, -0.25, 0, Math.PI * 2);
+        pkCtx.fill();
+        pkCtx.beginPath();
+        pkCtx.ellipse(26, -34, 15, 10, 0.35, 0, Math.PI * 2);
+        pkCtx.fill();
+
+        // สีหน้าและดวงตาเปลี่ยนไปตามอารมณ์ของข้อความในก้อนเมฆ
+        const mood = currentPeekingMood;
+        const pulseScale = 1 + Math.sin(elapsed * 6.5) * 0.08;
+
+        // คิ้วแสดงอารมณ์ตามข้อความ
+        pkCtx.strokeStyle = '#334155';
+        pkCtx.lineWidth = 2.4;
+        pkCtx.lineCap = 'round';
+        pkCtx.beginPath();
+        if (mood === 'pleading') {
+          pkCtx.moveTo(-36, -24);
+          pkCtx.quadraticCurveTo(-26, -19, -18, -22);
+          pkCtx.moveTo(26, -24);
+          pkCtx.quadraticCurveTo(16, -19, 8, -22);
+        } else if (mood === 'amazed') {
+          pkCtx.moveTo(-35, -26);
+          pkCtx.quadraticCurveTo(-26, -33, -17, -26);
+          pkCtx.moveTo(7, -26);
+          pkCtx.quadraticCurveTo(16, -33, 25, -26);
+        } else {
+          pkCtx.moveTo(-35, -24);
+          pkCtx.quadraticCurveTo(-26, -29, -17, -24);
+          pkCtx.moveTo(7, -24);
+          pkCtx.quadraticCurveTo(16, -29, 25, -24);
+        }
+        pkCtx.stroke();
+
+        // ดวงตาตามอารมณ์
+        if (mood === 'starry') {
+          [-26, 16].forEach((ex, i) => {
+            const ey = i === 0 ? -10 : -12;
+            pkCtx.save();
+            pkCtx.translate(ex, ey);
+            pkCtx.scale(pulseScale, pulseScale);
+            pkCtx.fillStyle = '#0f172a';
+            pkCtx.beginPath();
+            pkCtx.arc(0, 0, 8.2, 0, Math.PI * 2);
+            pkCtx.fill();
+            drawFourPointStar(pkCtx, 0, 0, 7, 2.2, '#fde047', 1);
+            pkCtx.restore();
+          });
+        } else if (mood === 'heartEyes') {
+          [-26, 16].forEach((ex, i) => {
+            const ey = i === 0 ? -10 : -12;
+            pkCtx.save();
+            pkCtx.translate(ex, ey);
+            pkCtx.scale(pulseScale * 1.05, pulseScale * 1.05);
+            pkCtx.fillStyle = '#ec4899';
+            pkCtx.beginPath();
+            pkCtx.moveTo(0, 6);
+            pkCtx.bezierCurveTo(-10, -2, -10, -10, 0, -4);
+            pkCtx.bezierCurveTo(10, -10, 10, -2, 0, 6);
+            pkCtx.fill();
+            pkCtx.restore();
+          });
+        } else if (mood === 'loving') {
+          pkCtx.strokeStyle = '#0f172a';
+          pkCtx.lineWidth = 3;
+          pkCtx.lineCap = 'round';
+          pkCtx.beginPath();
+          pkCtx.arc(-26, -8, 7.5, Math.PI * 1.12, Math.PI * 1.88);
+          pkCtx.stroke();
+          pkCtx.beginPath();
+          pkCtx.arc(16, -10, 7.5, Math.PI * 1.12, Math.PI * 1.88);
+          pkCtx.stroke();
+        } else if (mood === 'laugh') {
+          pkCtx.strokeStyle = '#0f172a';
+          pkCtx.lineWidth = 2.8;
+          pkCtx.lineCap = 'round';
+          pkCtx.lineJoin = 'round';
+          pkCtx.beginPath();
+          pkCtx.moveTo(-32, -15);
+          pkCtx.lineTo(-20, -10);
+          pkCtx.lineTo(-32, -5);
+          pkCtx.moveTo(22, -17);
+          pkCtx.lineTo(10, -12);
+          pkCtx.lineTo(22, -7);
+          pkCtx.stroke();
+        } else if (mood === 'pleading') {
+          [-26, 16].forEach((ex, i) => {
+            const ey = i === 0 ? -10 : -12;
+            pkCtx.fillStyle = '#0f172a';
+            pkCtx.beginPath();
+            pkCtx.arc(ex, ey, 7.8, 0, Math.PI * 2);
+            pkCtx.fill();
+            pkCtx.fillStyle = '#ffffff';
+            pkCtx.beginPath();
+            pkCtx.arc(ex - 2.5, ey - 2.5, 3, 0, Math.PI * 2);
+            pkCtx.arc(ex + 2.2, ey + 2, 1.5, 0, Math.PI * 2);
+            pkCtx.fill();
+            pkCtx.fillStyle = 'rgba(125, 211, 252, 0.85)';
+            pkCtx.beginPath();
+            pkCtx.ellipse(ex, ey + 6.5, 6, 2.2, 0, 0, Math.PI * 2);
+            pkCtx.fill();
+          });
+        } else if (mood === 'amazed') {
+          [-26, 16].forEach((ex, i) => {
+            const ey = i === 0 ? -10 : -12;
+            pkCtx.fillStyle = '#0f172a';
+            pkCtx.beginPath();
+            pkCtx.arc(ex, ey, 8.2, 0, Math.PI * 2);
+            pkCtx.fill();
+            pkCtx.fillStyle = '#ffffff';
+            pkCtx.beginPath();
+            pkCtx.arc(ex - 2.5, ey - 2.5, 3.2, 0, Math.PI * 2);
+            pkCtx.fill();
+          });
+        } else {
+          // curious: มองตาแป๋วสลับขยิบตาซนๆ
+          const cheekyWink = (elapsed % 3.4) > 2.75;
+          pkCtx.fillStyle = '#0f172a';
+          pkCtx.beginPath();
+          pkCtx.arc(-26, -10, 7, 0, Math.PI * 2);
+          pkCtx.fill();
+          pkCtx.fillStyle = '#ffffff';
+          pkCtx.beginPath();
+          pkCtx.arc(-28, -12, 2.6, 0, Math.PI * 2);
+          pkCtx.fill();
+
+          if (cheekyWink) {
+            pkCtx.strokeStyle = '#0f172a';
+            pkCtx.lineWidth = 2.8;
+            pkCtx.beginPath();
+            pkCtx.arc(16, -9, 6.5, Math.PI * 1.1, Math.PI * 1.9);
+            pkCtx.stroke();
+          } else {
+            pkCtx.fillStyle = '#0f172a';
+            pkCtx.beginPath();
+            pkCtx.arc(16, -12, 7, 0, Math.PI * 2);
+            pkCtx.fill();
+            pkCtx.fillStyle = '#ffffff';
+            pkCtx.beginPath();
+            pkCtx.arc(14, -14, 2.6, 0, Math.PI * 2);
+            pkCtx.fill();
+          }
+        }
+
+        // แก้มชมพูระเรื่อ
+        pkCtx.fillStyle = (mood === 'loving' || mood === 'heartEyes') ? 'rgba(244, 114, 182, 0.85)' : 'rgba(244, 114, 182, 0.68)';
+        pkCtx.beginPath();
+        pkCtx.ellipse(-38, 1, 9.5, 5.2, 0, 0, Math.PI * 2);
+        pkCtx.ellipse(28, -1, 9.5, 5.2, 0, 0, Math.PI * 2);
+        pkCtx.fill();
+
+        // ปากแสดงอารมณ์ตามข้อความ
+        pkCtx.strokeStyle = '#1e293b';
+        pkCtx.lineWidth = 2.4;
+        pkCtx.lineCap = 'round';
+        if (mood === 'starry' || mood === 'heartEyes' || mood === 'laugh') {
+          pkCtx.fillStyle = '#e11d48';
+          pkCtx.beginPath();
+          pkCtx.arc(-5, -5, 10, 0.05 * Math.PI, 0.95 * Math.PI);
+          pkCtx.closePath();
+          pkCtx.fill();
+          pkCtx.stroke();
+        } else if (mood === 'amazed') {
+          pkCtx.fillStyle = '#e11d48';
+          pkCtx.beginPath();
+          pkCtx.ellipse(-5, -1, 5.5, 7, 0, 0, Math.PI * 2);
+          pkCtx.fill();
+          pkCtx.stroke();
+        } else if (mood === 'pleading') {
+          pkCtx.beginPath();
+          pkCtx.arc(-10, -3, 5.5, 0.1 * Math.PI, 0.9 * Math.PI);
+          pkCtx.stroke();
+          pkCtx.beginPath();
+          pkCtx.arc(0, -3, 5.5, 0.1 * Math.PI, 0.9 * Math.PI);
+          pkCtx.stroke();
+        } else {
+          pkCtx.beginPath();
+          pkCtx.arc(-5, -4, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+          pkCtx.stroke();
+        }
+
+        pkCtx.restore();
+
+        // ดาวหรือหัวใจวิบวับข้างหัวน้องวัวตามอารมณ์
+        const decorColor = (mood === 'loving' || mood === 'heartEyes') ? '#f472b6' : '#fde047';
+        drawFourPointStar(pkCtx, 28, 28, 8.5, 2.2, decorColor, 0.6 + Math.sin(elapsed * 5) * 0.4);
+
+        peekingAnimId = requestAnimationFrame(renderPeekingCow);
+      }
+      peekingAnimId = requestAnimationFrame(renderPeekingCow);
+    }
+
+    function stopPeekingCowAnimation() {
+      if (peekingAnimId) {
+        cancelAnimationFrame(peekingAnimId);
+        peekingAnimId = null;
+      }
+      if (peekingQuoteTimer) {
+        clearInterval(peekingQuoteTimer);
+        peekingQuoteTimer = null;
+      }
+      if (peekingSideTimer) {
+        clearInterval(peekingSideTimer);
+        peekingSideTimer = null;
+      }
+    }
+
+    // ข้อความสุ่มของหน้าสุดท้าย 7 ข้อความ (ไทย + อังกฤษ)
+    const MEMORY_QUOTES = [
+      {
+        th: 'ว้าวว~ ดอกลำโพงของพี่ ๆ สวยมากเลยค้าบ! 🥺🌷',
+        en: "Woww~ Your angel's trumpet flower looks beautiful! 🥺🌷"
+      },
+      {
+        th: 'ขอบคุณที่มาเติมสีให้ผมนะค้าบบบ~ ผมดีใจมากเลย! 🥰✨',
+        en: "Thank you for coloring with me! I'm so happy! 🥰✨"
+      },
+      {
+        th: 'อุ๊ยยย~ สีน่ารักจังเลยค้าบ เข้ากับผมสุด ๆ เลยนะเนี่ย! 🎨💖',
+        en: "Oooooh~ Such cute colors! It matches me so well! 🎨💖"
+      },
+      {
+        th: 'พี่ ๆ วาดเก่งมากเลยค้าบบบ~ อยากวาดอีกมั้ยค้าบ? 🥺🌸',
+        en: "You drew that so nicely! Want to draw another one? 🥺🌸"
+      },
+      {
+        th: 'ตอนนี้ผมมีสีสันสดใสแล้วน้าาา~ เย้ ๆ ๆ! 🥳🌈',
+        en: "Now I'm all bright and colorful! Yayyy! 🥳🌈"
+      },
+      {
+        th: 'ดอกลำโพงบานสะพรั่งเต็มหัวใจผมเลยค้าบบบ~ 🌷💗',
+        en: "Your flower is blooming right in my heart! 🌷💗"
+      },
+      {
+        th: 'อยู่เล่นกับผมนาน ๆ นะค้าบบบ~ รักพี่ ๆ ที่สุดเลย! 🥰💕',
+        en: "Stay and play with me for a while! Love you lots! 🥰💕"
+      }
+    ];
+
+    let memoryQuoteTimer = null;
+    let lastMemoryQuoteIdx = -1;
+    let currentMemoryExpression = 'bliss';
+    const MEMORY_EXPRESSIONS = ['bliss', 'starry', 'laugh', 'sparkleWink', 'heartEyes'];
+
+    function pickRandomMemoryQuote() {
+      if (!memoryQuoteTh || !memoryQuoteEn) return;
+      let nextIdx = Math.floor(Math.random() * MEMORY_QUOTES.length);
+      if (nextIdx === lastMemoryQuoteIdx) {
+        nextIdx = (nextIdx + 1) % MEMORY_QUOTES.length;
+      }
+      lastMemoryQuoteIdx = nextIdx;
+      const chosen = MEMORY_QUOTES[nextIdx];
+
+      // สุ่มเปลี่ยนสีหน้าน้องวัวให้ดูมีความสุขสุดๆ พร้อมกับการเปลี่ยนข้อความ
+      let nextExpr = MEMORY_EXPRESSIONS[Math.floor(Math.random() * MEMORY_EXPRESSIONS.length)];
+      if (nextExpr === currentMemoryExpression) {
+        nextExpr = MEMORY_EXPRESSIONS[(MEMORY_EXPRESSIONS.indexOf(nextExpr) + 1) % MEMORY_EXPRESSIONS.length];
+      }
+      currentMemoryExpression = nextExpr;
+
+      if (memorySpeechCloud) {
+        memorySpeechCloud.style.transform = 'translateX(-50%) scale(0.95)';
+        setTimeout(() => {
+          memoryQuoteTh.textContent = chosen.th;
+          memoryQuoteEn.textContent = chosen.en;
+          memorySpeechCloud.style.transform = 'translateX(-50%) scale(1)';
+        }, 140);
+      } else {
+        memoryQuoteTh.textContent = chosen.th;
+        memoryQuoteEn.textContent = chosen.en;
+      }
+    }
+
+    function startMemoryQuoteRotation() {
+      stopMemoryQuoteRotation();
+      pickRandomMemoryQuote();
+      memoryQuoteTimer = setInterval(pickRandomMemoryQuote, 4200);
+    }
+
+    function stopMemoryQuoteRotation() {
+      if (memoryQuoteTimer) {
+        clearInterval(memoryQuoteTimer);
+        memoryQuoteTimer = null;
+      }
+    }
+
+    // =========================================================================
+    // 3. น้องวัวจากหน้าสุดท้ายขยับดุ๊กดิ๊กอ้อนๆ โปรยเสน่ห์ในหน้าแรก
+    // =========================================================================
+    let introCowAnimId = null;
+
+    function resizeFullWidthTrackCanvas() {
+      if (!introFullWidthTrackCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(1, window.innerWidth);
+      const cssH = Math.max(1, introFullWidthTrackCanvas.getBoundingClientRect().height || 175);
+      introFullWidthTrackCanvas.width = Math.round(cssW * dpr);
+      introFullWidthTrackCanvas.height = Math.round(cssH * dpr);
+    }
+
+    function startIntroCowAnimation() {
+      if (!introCowCanvas || !iCtx) return;
+      introCowCanvas.width = 640;
+      introCowCanvas.height = 330;
+      resizeFullWidthTrackCanvas();
+      if (introCowAnimId) cancelAnimationFrame(introCowAnimId);
+
+      const sparkles = [
+        { xRatio: 0.16, yBase: 68, radius: 6, color: '#f472b6', speed: 2.2, phase: 0.2 },
+        { xRatio: 0.84, yBase: 60, radius: 5, color: '#fbbf24', speed: 2.7, phase: 1.4 },
+        { xRatio: 0.22, yBase: 175, radius: 4, color: '#38bdf8', speed: 2.0, phase: 2.3 },
+        { xRatio: 0.78, yBase: 168, radius: 5, color: '#34d399', speed: 2.5, phase: 3.1 },
+        { xRatio: 0.30, yBase: 46, radius: 4.5, color: '#c084fc', speed: 1.9, phase: 4.0 },
+        { xRatio: 0.70, yBase: 48, radius: 4.5, color: '#fb7185', speed: 2.4, phase: 5.0 }
+      ];
+
+      // ฟองสบู่โทนหน้าสุดท้ายขนาดกะทัดรัดในฉากหน้าแรก
+      const introBubbles = [];
+
+      const startT = performance.now();
+      function renderIntroCow(now) {
+        const elapsed = (now - startT) / 1000;
+        const w = introCowCanvas.width;
+        const h = introCowCanvas.height;
+        iCtx.clearRect(0, 0, w, h);
+
+        const trackY = h - 98;
+
+        // วาดทุ่งหญ้า รางรถไฟ และขบวนรถไฟยาวเต็มความกว้างหน้าจอตาม RWD บนแคนวาสเต็มจอ
+        if (introFullWidthTrackCanvas && fwCtx) {
+          const fw = introFullWidthTrackCanvas.width;
+        const fh = introFullWidthTrackCanvas.height;
+        const uiScale = Math.max(0.85, Math.min(1.45, fh / 195));
+        const fwTrackY = fh - Math.round(92 * uiScale);
+
+        fwCtx.clearRect(0, 0, fw, fh);
+
+        // 1. เนินหญ้าพาสเทลฟุ้งละมุนกว้างเต็มความกว้างหน้าจอ (ยกสูงขึ้นมา)
+        fwCtx.save();
+        fwCtx.filter = 'blur(22px)';
+        const meadowGrad = fwCtx.createLinearGradient(0, fwTrackY - 46 * uiScale, 0, fh);
+        meadowGrad.addColorStop(0, 'rgba(6, 95, 70, 0.82)');
+        meadowGrad.addColorStop(0.5, 'rgba(4, 120, 87, 0.94)');
+        meadowGrad.addColorStop(1, 'rgba(2, 44, 34, 0.98)');
+        fwCtx.fillStyle = meadowGrad;
+        fwCtx.beginPath();
+        fwCtx.moveTo(-40, fh);
+        fwCtx.lineTo(-40, fwTrackY - 12 * uiScale);
+        fwCtx.quadraticCurveTo(fw * 0.5, fwTrackY - 42 * uiScale, fw + 40, fwTrackY - 12 * uiScale);
+        fwCtx.lineTo(fw + 40, fh);
+        fwCtx.closePath();
+        fwCtx.fill();
+        fwCtx.restore();
+
+        // 2. รางรถไฟโทนกลางคืนยาวเต็มความกว้างหน้าจอจากขอบซ้ายถึงขอบขวา
+        fwCtx.save();
+        const tieSpacing = Math.max(22, Math.round(30 * uiScale));
+        const tieScroll = (elapsed * 32 * uiScale) % tieSpacing;
+        fwCtx.fillStyle = 'rgba(30, 27, 75, 0.92)';
+        for (let tx = -tieSpacing * 2 + tieScroll; tx <= fw + tieSpacing * 2; tx += tieSpacing) {
+          fwCtx.beginPath();
+          fwCtx.roundRect(tx - 8 * uiScale, fwTrackY - 3 * uiScale, 16 * uiScale, 18 * uiScale, 5 * uiScale);
+          fwCtx.fill();
+        }
+
+        fwCtx.strokeStyle = 'rgba(129, 140, 248, 0.72)';
+        fwCtx.lineWidth = Math.max(3.5, 5 * uiScale);
+        fwCtx.beginPath();
+        fwCtx.moveTo(-40, fwTrackY);
+        fwCtx.lineTo(fw + 40, fwTrackY);
+        fwCtx.moveTo(-40, fwTrackY + 12 * uiScale);
+        fwCtx.lineTo(fw + 40, fwTrackY + 12 * uiScale);
+        fwCtx.stroke();
+
+        fwCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        fwCtx.lineWidth = Math.max(1.8, 2.4 * uiScale);
+        fwCtx.beginPath();
+        fwCtx.moveTo(-40, fwTrackY + 6 * uiScale);
+        fwCtx.lineTo(fw + 40, fwTrackY + 6 * uiScale);
+        fwCtx.stroke();
+
+        // แสงวิบวับวิ่งบนรางยามค่ำคืน
+        const railGleamX = fw + 220 - ((elapsed * 95 * uiScale) % (fw + 440));
+        fwCtx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+        fwCtx.lineWidth = Math.max(3, 3.8 * uiScale);
+        fwCtx.beginPath();
+        fwCtx.moveTo(railGleamX + 76 * uiScale, fwTrackY);
+        fwCtx.lineTo(railGleamX, fwTrackY);
+        fwCtx.stroke();
+        fwCtx.restore();
+
+        // 3. รถไฟดีไซน์โค้งมนปุ๊กปิ๊ก โทนสีมิดไนท์พาสเทลยามค่ำคืน พร้อมหน้าต่างส่องแสงอบอุ่น
+        const carriageStep = 82 * uiScale;
+        const trainTotalLen = (carriageStep * 6 + 88 * uiScale);
+        const cycleSpan = fw + trainTotalLen + 240 * uiScale;
+        const cycleProgress = ((elapsed * 32 * uiScale) % cycleSpan);
+        const trainHeadX = (fw + 120 * uiScale) - cycleProgress;
+        const trainBodyY = fwTrackY - 38 * uiScale;
+        const chugBob = Math.abs(Math.sin(elapsed * 3.8)) * -1.8 * uiScale;
+
+        const carriageThemes = [
+          { top: '#4c1d95', mid: '#2e1065', roof: '#a855f7', glow: 'rgba(192, 132, 252, 0.45)' },
+          { top: '#1e3a8a', mid: '#172554', roof: '#38bdf8', glow: 'rgba(56, 189, 248, 0.45)' },
+          { top: '#065f46', mid: '#022c22', roof: '#34d399', glow: 'rgba(52, 211, 153, 0.45)' },
+          { top: '#831843', mid: '#500724', roof: '#f472b6', glow: 'rgba(244, 114, 182, 0.45)' },
+          { top: '#312e81', mid: '#1e1b4b', roof: '#818cf8', glow: 'rgba(129, 140, 248, 0.45)' }
+        ];
+
+        fwCtx.save();
+        fwCtx.translate(trainHeadX, trainBodyY + chugBob);
+        fwCtx.scale(uiScale, uiScale);
+
+        // ควันรูปปุยเมฆนุ่มๆ ลอยขึ้นสะท้อนแสงจันทร์
+        for (let s = 0; s < 5; s++) {
+          const puffProgress = ((elapsed * 0.45 + s * 0.26) % 1.35);
+          const puffX = 32 + puffProgress * 62;
+          const puffY = -28 - puffProgress * 34 - Math.sin(elapsed * 2.0 + s) * 4;
+          const puffR = (8 + puffProgress * 10) * Math.max(0.3, 1 - puffProgress * 0.58);
+          fwCtx.fillStyle = `rgba(226, 232, 240, ${Math.max(0, (1 - puffProgress * 0.72) * 0.52)})`;
+          fwCtx.beginPath();
+          fwCtx.arc(puffX, puffY, puffR, 0, Math.PI * 2);
+          fwCtx.arc(puffX + puffR * 0.65, puffY + 2, puffR * 0.72, 0, Math.PI * 2);
+          fwCtx.fill();
+        }
+
+        // ตู้โดยสารทรงโค้งมนพาสเทล 5 ตู้ต่อท้ายขบวนเดียว
+        for (let c = 0; c < 5; c++) {
+          const offX = 88 + c * 82;
+          const theme = carriageThemes[c % carriageThemes.length];
+
+          // ข้อต่อโค้งมนโทนกลางคืน
+          fwCtx.strokeStyle = '#64748b';
+          fwCtx.lineWidth = 3.5;
+          fwCtx.lineCap = 'round';
+          fwCtx.beginPath();
+          fwCtx.moveTo(offX - 12, 23);
+          fwCtx.lineTo(offX + 2, 23);
+          fwCtx.stroke();
+
+          // ตัวตู้ทรงแคปซูลโค้งมน ไล่เฉดมิดไนท์
+          const cGrad = fwCtx.createLinearGradient(offX, 2, offX, 32);
+          cGrad.addColorStop(0, theme.top);
+          cGrad.addColorStop(1, theme.mid);
+
+          fwCtx.save();
+          fwCtx.shadowColor = theme.glow;
+          fwCtx.shadowBlur = 14;
+          fwCtx.fillStyle = cGrad;
+          fwCtx.strokeStyle = 'rgba(226, 232, 240, 0.75)';
+          fwCtx.lineWidth = 2.4;
+          fwCtx.beginPath();
+          fwCtx.roundRect(offX, 3, 72, 29, 13);
+          fwCtx.fill();
+          fwCtx.stroke();
+          fwCtx.restore();
+
+          // หลังคาโค้งนุ่มด้านบน
+          fwCtx.fillStyle = theme.roof;
+          fwCtx.beginPath();
+          fwCtx.roundRect(offX + 6, -1, 60, 6, 4);
+          fwCtx.fill();
+
+          // หน้าต่างส่องแสงไฟอบอุ่นยามค่ำคืน
+          fwCtx.save();
+          fwCtx.fillStyle = '#fef08a';
+          fwCtx.shadowColor = 'rgba(253, 224, 71, 0.85)';
+          fwCtx.shadowBlur = 8;
+          fwCtx.strokeStyle = 'rgba(254, 249, 195, 0.8)';
+          fwCtx.lineWidth = 1.2;
+          [offX + 12, offX + 30, offX + 48].forEach(wx => {
+            fwCtx.beginPath();
+            fwCtx.roundRect(wx, 9, 13, 11, 5.5);
+            fwCtx.fill();
+            fwCtx.stroke();
+          });
+          fwCtx.restore();
+
+          // ล้อกลมปุ๊กปิ๊กโทนกลางคืน
+          const wheelRot = -elapsed * 3.4;
+          [offX + 18, offX + 54].forEach(wx => {
+            fwCtx.save();
+            fwCtx.translate(wx, 33);
+            fwCtx.rotate(wheelRot);
+            fwCtx.fillStyle = '#1e293b';
+            fwCtx.strokeStyle = '#cbd5e1';
+            fwCtx.lineWidth = 1.8;
+            fwCtx.beginPath();
+            fwCtx.arc(0, 0, 6.8, 0, Math.PI * 2);
+            fwCtx.fill();
+            fwCtx.stroke();
+            fwCtx.fillStyle = '#fde047';
+            fwCtx.beginPath();
+            fwCtx.arc(0, 0, 2.2, 0, Math.PI * 2);
+            fwCtx.fill();
+            fwCtx.restore();
+          });
+        }
+
+        // หัวรถจักรทรงโค้งมนสไตล์หัวลำโพงโทนกลางคืน
+        const locoGrad = fwCtx.createLinearGradient(0, -14, 0, 32);
+        locoGrad.addColorStop(0, '#701a75');
+        locoGrad.addColorStop(0.55, '#4c1d95');
+        locoGrad.addColorStop(1, '#2e1065');
+
+        fwCtx.save();
+        fwCtx.shadowColor = 'rgba(244, 114, 182, 0.55)';
+        fwCtx.shadowBlur = 16;
+        fwCtx.fillStyle = locoGrad;
+        fwCtx.strokeStyle = 'rgba(244, 114, 182, 0.85)';
+        fwCtx.lineWidth = 2.6;
+        fwCtx.beginPath();
+        fwCtx.roundRect(0, 1, 78, 31, [20, 10, 10, 15]);
+        fwCtx.fill();
+        fwCtx.stroke();
+        fwCtx.restore();
+
+        // ห้องคนขับทรงโค้งนุ่มด้านหลังหัวรถจักร
+        fwCtx.fillStyle = '#312e81';
+        fwCtx.strokeStyle = 'rgba(199, 210, 254, 0.8)';
+        fwCtx.lineWidth = 2.2;
+        fwCtx.beginPath();
+        fwCtx.roundRect(42, -13, 32, 17, [10, 10, 4, 4]);
+        fwCtx.fill();
+        fwCtx.stroke();
+
+        // หน้าต่างห้องคนขับส่องไฟอบอุ่น
+        fwCtx.fillStyle = '#fef08a';
+        fwCtx.beginPath();
+        fwCtx.roundRect(48, -9, 18, 9, 4.5);
+        fwCtx.fill();
+
+        // ปล่องควันโค้งมนโทนมิดไนท์
+        fwCtx.fillStyle = '#0284c7';
+        fwCtx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
+        fwCtx.lineWidth = 2;
+        fwCtx.beginPath();
+        fwCtx.roundRect(16, -11, 12, 13, 5);
+        fwCtx.fill();
+        fwCtx.stroke();
+
+        // ไฟหน้ากลมโตอบอุ่นส่องประกายนำทางในความมืด
+        fwCtx.save();
+        const beamGrad = fwCtx.createLinearGradient(0, 17, -135, 17);
+        beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+        beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        fwCtx.fillStyle = beamGrad;
+        fwCtx.beginPath();
+        fwCtx.moveTo(0, 11);
+        fwCtx.lineTo(-135, -18);
+        fwCtx.lineTo(-135, 52);
+        fwCtx.lineTo(0, 23);
+        fwCtx.closePath();
+        fwCtx.fill();
+        fwCtx.restore();
+
+        fwCtx.fillStyle = '#fef9c3';
+        fwCtx.shadowColor = '#fde047';
+        fwCtx.shadowBlur = 22;
+        fwCtx.beginPath();
+        fwCtx.arc(1, 17, 6.5, 0, Math.PI * 2);
+        fwCtx.fill();
+        fwCtx.shadowBlur = 0;
+
+        // ล้อหัวรถจักรโค้งมนโทนกลางคืน
+        const locoWheelRot = -elapsed * 3.6;
+        [18, 56].forEach(wx => {
+          fwCtx.save();
+          fwCtx.translate(wx, 33);
+          fwCtx.rotate(locoWheelRot);
+          fwCtx.fillStyle = '#1e293b';
+          fwCtx.strokeStyle = '#e2e8f0';
+          fwCtx.lineWidth = 2;
+          fwCtx.beginPath();
+          fwCtx.arc(0, 0, 7.8, 0, Math.PI * 2);
+          fwCtx.fill();
+          fwCtx.stroke();
+          fwCtx.fillStyle = '#fde047';
+          fwCtx.beginPath();
+          fwCtx.arc(0, 0, 2.6, 0, Math.PI * 2);
+          fwCtx.fill();
+          fwCtx.restore();
+        });
+
+        fwCtx.restore();
+
+        // 4. ยอดหญ้าพริ้วช้าหน่อยๆ และดอกไม้บนหญ้าแบบไม่มีสีสูงขึ้น (เส้นร่างขาว-เทาอ่อนไร้สี)
+        fwCtx.save();
+        const grassStep = Math.max(24, Math.round(34 * uiScale));
+        for (let gx = 12; gx <= fw - 12; gx += grassStep) {
+          const gust = Math.sin(elapsed * 1.05 + gx * 0.01) * 4 * uiScale;
+          const sway = Math.sin(elapsed * 1.65 + gx * 0.035) * 7.5 * uiScale + gust;
+          const tipBounce = Math.cos(elapsed * 1.45 + gx * 0.025) * 2.5 * uiScale;
+          const gy = fh - Math.round(48 * uiScale) + Math.sin(gx * 0.02) * 8 * uiScale;
+
+          fwCtx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+          fwCtx.lineWidth = Math.max(2.4, 3.2 * uiScale);
+          fwCtx.lineCap = 'round';
+          fwCtx.beginPath();
+          fwCtx.moveTo(gx, fh + 4);
+          fwCtx.quadraticCurveTo(gx + sway * 0.5, gy + 6 * uiScale + tipBounce, gx + sway, gy - 18 * uiScale + tipBounce);
+          fwCtx.stroke();
+
+          // ดอกไม้สีขาวบนหญ้าสูงขึ้น (เส้นร่างสีขาว/เทาอ่อน ไร้สีเติม)
+          if ((Math.floor(gx / grassStep) % 3) === 1) {
+            const flX = gx + sway;
+            const flY = gy - 23 * uiScale + tipBounce;
+            const flR = Math.max(6.5, 8.5 * uiScale);
+            fwCtx.save();
+            fwCtx.translate(flX, flY);
+            fwCtx.rotate(sway * 0.04);
+            fwCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            fwCtx.strokeStyle = 'rgba(255, 255, 255, 0.98)';
+            fwCtx.lineWidth = Math.max(1.5, 2 * uiScale);
+            for (let p = 0; p < 5; p++) {
+              fwCtx.save();
+              fwCtx.rotate((p * Math.PI * 2) / 5);
+              fwCtx.beginPath();
+              fwCtx.ellipse(0, -flR * 0.65, flR * 0.38, flR * 0.55, 0, 0, Math.PI * 2);
+              fwCtx.fill();
+              fwCtx.stroke();
+              fwCtx.restore();
+            }
+            fwCtx.fillStyle = 'rgba(241, 245, 249, 0.95)';
+            fwCtx.beginPath();
+            fwCtx.arc(0, 0, flR * 0.25, 0, Math.PI * 2);
+            fwCtx.fill();
+            fwCtx.stroke();
+            fwCtx.restore();
+          }
+        }
+        fwCtx.restore();
+      }
+
+        // เคลียร์พื้นที่ด้านหลังน้องวัวใน introCowCanvas เพื่อไม่ให้วาดซ้ำซ้อนกับเลเยอร์เต็มจอ
+        // 4. ฟองสบู่โทนหน้าสุดท้ายขนาดใหญ่ขึ้นและขยับมีชีวิตชีวาในฉากหน้าแรก
+        introBubbles.forEach((b, idx) => {
+          const bx = b.xRatio * w + Math.sin(elapsed * b.freq + b.phase) * 20 + Math.cos(elapsed * 1.4 + idx) * 6;
+          const by = b.yBase + Math.cos(elapsed * (b.freq * 1.15) + b.phase) * 15;
+          const pulseR = b.r * (1 + Math.sin(elapsed * 3.5 + b.phase) * 0.09);
+          drawDreamyBubble(iCtx, bx, by, pulseR, b.tint);
+          drawFourPointStar(iCtx, bx, by, pulseR * 0.45, pulseR * 0.11, b.star, 0.8 + Math.sin(elapsed * 4 + idx) * 0.2);
+        });
+
+        // 5. น้องวัวตัวกลมทำหน้าตาร้องไห้น้ำตาคลอเบ้าน่าเอ็นดู ดุ๊กดิ๊กอ้อนๆ ช้าๆ ละมุนด้านหน้า (ขยายใหญ่ขึ้นอีก)
+        const cowX = w / 2 + Math.sin(elapsed * 1.15) * 9;
+        const cowBaseY = h - 154;
+        const wiggleAngle = Math.sin(elapsed * 2.1) * 0.055;
+        const bounceY = Math.abs(Math.sin(elapsed * 2.1)) * -6;
+        const cowScale = 1.44;
+
+        iCtx.save();
+        iCtx.translate(cowX, cowBaseY + bounceY);
+        iCtx.scale(cowScale, cowScale);
+        iCtx.rotate(wiggleAngle);
+
+        // เงาใต้ตัวน้องวัว (มีอันเดียวและขยับตามตัวน้องวัว)
+        iCtx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+        iCtx.beginPath();
+        iCtx.ellipse(0, 96 - bounceY / cowScale, 102, 16, 0, 0, Math.PI * 2);
+        iCtx.fill();
+
+        // หูกลมซ้าย-ขวา กระดิกอ้อนๆ ช้าละมุน
+        const earWiggle = Math.sin(elapsed * 3.6) * 0.13;
+        iCtx.fillStyle = '#e2e8f0';
+        iCtx.beginPath();
+        iCtx.ellipse(-94, -46, 28, 16, -0.3 + earWiggle, 0, Math.PI * 2);
+        iCtx.ellipse(94, -46, 28, 16, 0.3 - earWiggle, 0, Math.PI * 2);
+        iCtx.fill();
+
+        // เขาเล็กๆ สีน้ำตาลนวลซ้าย-ขวา
+        iCtx.fillStyle = '#b48a64';
+        iCtx.beginPath();
+        iCtx.moveTo(-54, -84);
+        iCtx.quadraticCurveTo(-44, -114, -34, -90);
+        iCtx.closePath();
+        iCtx.fill();
+
+        iCtx.beginPath();
+        iCtx.moveTo(54, -84);
+        iCtx.quadraticCurveTo(44, -114, 34, -90);
+        iCtx.closePath();
+        iCtx.fill();
+
+        // ลำตัวกลมโตสีขาวนวลสไตล์เดียวกับหน้าสุดท้าย
+        const bodyGrad = iCtx.createRadialGradient(-28, -36, 16, 0, 0, 125);
+        bodyGrad.addColorStop(0, '#ffffff');
+        bodyGrad.addColorStop(0.72, '#e2e8f0');
+        bodyGrad.addColorStop(1, '#cbd5e1');
+        iCtx.fillStyle = bodyGrad;
+        iCtx.beginPath();
+        iCtx.ellipse(0, 6, 114, 106, 0, 0, Math.PI * 2);
+        iCtx.fill();
+
+        // ลายจุดวัวสีเทาละมุน
+        iCtx.fillStyle = 'rgba(71, 85, 105, 0.78)';
+        iCtx.beginPath();
+        iCtx.ellipse(-42, -26, 28, 19, -0.25, 0, Math.PI * 2);
+        iCtx.fill();
+        iCtx.beginPath();
+        iCtx.ellipse(46, -58, 24, 14, 0.35, 0, Math.PI * 2);
+        iCtx.fill();
+        iCtx.beginPath();
+        iCtx.ellipse(54, 10, 19, 18, 0.2, 0, Math.PI * 2);
+        iCtx.fill();
+
+        // คิ้วลู่ลงแบบน่าเอ็นดูอ้อนวอน
+        iCtx.strokeStyle = '#334155';
+        iCtx.lineWidth = 3.2;
+        iCtx.lineCap = 'round';
+        iCtx.beginPath();
+        iCtx.moveTo(-52, -44);
+        iCtx.quadraticCurveTo(-38, -37, -26, -42);
+        iCtx.moveTo(52, -44);
+        iCtx.quadraticCurveTo(38, -37, 26, -42);
+        iCtx.stroke();
+
+        // ตากลมโตน้ำตาคลอเบ้าแวววาวทั้งสองข้าง
+        [-38, 38].forEach(ex => {
+          iCtx.fillStyle = '#0f172a';
+          iCtx.beginPath();
+          iCtx.arc(ex, -25, 10.5, 0, Math.PI * 2);
+          iCtx.fill();
+
+          // แสงสะท้อนดวงตา + แถบน้ำตาคลอเบ้าสีฟ้าใสระยิบระยับ
+          iCtx.fillStyle = '#ffffff';
+          iCtx.beginPath();
+          iCtx.arc(ex - 3.5, -29, 3.6, 0, Math.PI * 2);
+          iCtx.arc(ex + 3.2, -21, 1.8, 0, Math.PI * 2);
+          iCtx.fill();
+
+          // ขอบน้ำตาคลอเบ้าด้านล่างดวงตา
+          iCtx.fillStyle = 'rgba(125, 211, 252, 0.88)';
+          iCtx.beginPath();
+          iCtx.ellipse(ex, -16.5, 8.5, 3.4, 0, 0, Math.PI * 2);
+          iCtx.fill();
+        });
+
+        // หยดน้ำตาใสๆ ไหลคลอลงมาจากขอบตาซ้ายและขวาแบบนุ่มนวล
+        const tearDropOffset = (elapsed * 24) % 24;
+        const tearAlpha = Math.max(0.2, 1 - tearDropOffset / 24);
+        [-38, 38].forEach((ex, sideIdx) => {
+          const dropY = -12 + tearDropOffset * (sideIdx === 0 ? 1 : 0.85);
+          iCtx.save();
+          iCtx.globalAlpha = tearAlpha;
+          iCtx.fillStyle = '#7dd3fc';
+          iCtx.beginPath();
+          iCtx.moveTo(ex, dropY - 5);
+          iCtx.quadraticCurveTo(ex + 4.8, dropY + 1, ex, dropY + 5.5);
+          iCtx.quadraticCurveTo(ex - 4.8, dropY + 1, ex, dropY - 5);
+          iCtx.fill();
+          iCtx.restore();
+        });
+
+        // แก้มชมพูระเรื่อ
+        iCtx.fillStyle = 'rgba(244, 114, 182, 0.72)';
+        iCtx.beginPath();
+        iCtx.ellipse(-56, -11, 13, 7, 0, 0, Math.PI * 2);
+        iCtx.ellipse(56, -11, 13, 7, 0, 0, Math.PI * 2);
+        iCtx.fill();
+
+        // ปากเบะอ้อนๆ น่าเอ็นดูตรงกลาง
+        iCtx.strokeStyle = '#1e293b';
+        iCtx.lineWidth = 3;
+        iCtx.lineCap = 'round';
+        iCtx.beginPath();
+        iCtx.arc(0, -11, 10, 1.15 * Math.PI, 1.85 * Math.PI);
+        iCtx.stroke();
+
+        // ดอกลำโพงสีขาวไร้สีลอยอ้อนและหมุนเบาๆ ช้าๆ อยู่ข้างหัวน้องวัว
+        const flowerBob = Math.sin(elapsed * 2.1) * 6;
+        iCtx.save();
+        iCtx.translate(94, -86 + flowerBob);
+        iCtx.rotate(0.25 + Math.sin(elapsed * 1.6) * 0.16);
+        iCtx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        iCtx.strokeStyle = '#f472b6';
+        iCtx.lineWidth = 2;
+        iCtx.setLineDash([4, 3]);
+        for (let p = 0; p < 5; p++) {
+          iCtx.save();
+          iCtx.rotate((p * Math.PI * 2) / 5);
+          iCtx.beginPath();
+          iCtx.ellipse(0, -16, 8, 15, 0, 0, Math.PI * 2);
+          iCtx.fill();
+          iCtx.stroke();
+          iCtx.restore();
+        }
+        iCtx.setLineDash([]);
+        iCtx.fillStyle = '#fef08a';
+        iCtx.beginPath();
+        iCtx.arc(0, 0, 6, 0, Math.PI * 2);
+        iCtx.fill();
+        iCtx.restore();
+
+        iCtx.restore();
+
+        // 6. เอฟเฟคดาว 4 แฉกและประกายแสงลอยฟุ้งขยับตลอดเวลา
+        sparkles.forEach((sp, i) => {
+          const sx = sp.xRatio * w + Math.sin(elapsed * sp.speed + sp.phase) * 18;
+          const sy = sp.yBase + Math.cos(elapsed * sp.speed * 1.2 + sp.phase) * 12;
+          const alpha = 0.45 + 0.55 * Math.abs(Math.sin(elapsed * 2.6 + i));
+          drawFourPointStar(iCtx, sx, sy, sp.radius * 2.8, sp.radius * 0.75, sp.color, alpha);
+        });
+
+        const floatHeartY = -((elapsed * 42) % 72);
+        const heartAlpha = 1 - Math.abs(floatHeartY) / 72;
+        drawFourPointStar(iCtx, cowX + 128, cowBaseY - 40 + floatHeartY, 12, 3.2, '#f472b6', heartAlpha);
+        drawFourPointStar(iCtx, cowX - 132, cowBaseY - 25 + ((floatHeartY - 30) % 72), 10, 2.8, '#fbbf24', 0.88);
+
+        introCowAnimId = requestAnimationFrame(renderIntroCow);
+      }
+      introCowAnimId = requestAnimationFrame(renderIntroCow);
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (introCowAnimId) cancelAnimationFrame(introCowAnimId);
+      showPage('coloring');
+    });
+
+    drawAgainBtn.addEventListener('click', () => {
+      if (state.memoryAnimId) cancelAnimationFrame(state.memoryAnimId);
+      resetColoringPad(false);
+      showPage('coloring');
+    });
+
+    if (backToIntroBtn) {
+      backToIntroBtn.addEventListener('click', () => {
+        if (state.memoryAnimId) cancelAnimationFrame(state.memoryAnimId);
+        showPage('intro');
+      });
+    }
+
+    // =========================================================================
+    // 4. ระบบระบายสีดอกลำโพง 5 แฉก (ลายเส้นเดียวกับดอกลำโพงที่ลอยรอบน้องวัว) และระบบซูม/เลื่อนหน้าจอ
+    // =========================================================================
+    function buildFrontDaturaPaths() {
+      const cx = LOGICAL_SIZE / 2;
+      const cy = LOGICAL_SIZE / 2;
+      const numPetals = 5;
+      const radius = 212;
+      const petals = [];
+
+      for (let i = 0; i < numPetals; i++) {
+        const rotAngle = (i * Math.PI * 2) / numPetals;
+        const p = new Path2D();
+        // วาดกลีบดอกรีมนแบบเดียวกับ drawMiniHappyFlower ที่ลอยรอบตัวน้องวัว
+        p.ellipse(0, -radius * 0.56, radius * 0.36, radius * 0.6, 0, 0, Math.PI * 2);
+
+        const transformed = new Path2D();
+        const mat = new DOMMatrix()
+          .translate(cx, cy)
+          .rotate((rotAngle * 180) / Math.PI);
+        transformed.addPath(p, mat);
+
+        const tipX = cx + Math.sin(rotAngle) * (radius * 1.12);
+        const tipY = cy - Math.cos(rotAngle) * (radius * 1.12);
+        petals.push({
+          path: transformed,
+          baseAngle: rotAngle - Math.PI / 2,
+          tipX,
+          tipY,
+          defaultFill: '#ffffff'
+        });
+      }
+
+      const throat = new Path2D();
+      throat.arc(cx, cy, radius * 0.42, 0, Math.PI * 2);
+
+      const centerCore = new Path2D();
+      centerCore.arc(cx, cy, radius * 0.24, 0, Math.PI * 2);
+
+      const fullMask = new Path2D();
+      petals.forEach(pt => fullMask.addPath(pt.path));
+      fullMask.addPath(throat);
+      fullMask.addPath(centerCore);
+
+      return {
+        cx,
+        cy,
+        radius,
+        petals,
+        throat,
+        centerCore,
+        fullMask,
+        allClickableParts: [
+          ...petals,
+          { path: throat, defaultFill: '#fbcfe8' },
+          { path: centerCore, defaultFill: '#fde047' }
+        ]
+      };
+    }
+
+    const daturaGeo = buildFrontDaturaPaths();
+
+    const AMBIENT_HAPPY_FLOWERS = [
+      ['#f472b6', '#fbcfe8', '#fde047'],
+      ['#38bdf8', '#bae6fd', '#fef08a'],
+      ['#c084fc', '#e9d5ff', '#fde047'],
+      ['#34d399', '#a7f3d0', '#fef08a'],
+      ['#fb923c', '#fed7aa', '#fef08a']
+    ];
+
+    function drawMiniHappyFlower(ctx, x, y, size, rot, palette, alpha = 1) {
+      const [mainColor, softColor, centerColor] = palette;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+
+      ctx.shadowColor = mainColor;
+      ctx.shadowBlur = 12;
+
+      for (let p = 0; p < 5; p++) {
+        ctx.save();
+        ctx.rotate((p * Math.PI * 2) / 5);
+        ctx.fillStyle = mainColor;
+        ctx.beginPath();
+        ctx.ellipse(0, -size * 0.56, size * 0.36, size * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = softColor;
+        ctx.globalAlpha = alpha * 0.45;
+        ctx.beginPath();
+        ctx.ellipse(0, -size * 0.5, size * 0.16, size * 0.32, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = centerColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    const PALETTE_SWATCHES = [
+      '#ec4899',
+      '#f472b6',
+      '#c084fc',
+      '#38bdf8',
+      '#34d399',
+      '#fde047',
+      '#fb923c',
+      '#f87171',
+      '#ffffff',
+      '#1e293b'
+    ];
+
+    function applyZoomTransform() {
+      if (!zoomContainer) return;
+      zoomContainer.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+      if (zoomLabel) {
+        zoomLabel.textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+    }
+
+    function setZoomScale(nextScale) {
+      state.zoom = Math.min(2.5, Math.max(0.75, Number(nextScale.toFixed(2))));
+      if (state.zoom === 1) {
+        state.panX = 0;
+        state.panY = 0;
+      }
+      applyZoomTransform();
+    }
+
+    function resetZoom() {
+      state.zoom = 1;
+      state.panX = 0;
+      state.panY = 0;
+      applyZoomTransform();
+    }
+
+    function selectColor(hex, activeBtn = null) {
+      state.currentColor = hex;
+      if (brushPreviewDot) {
+        brushPreviewDot.style.backgroundColor = hex;
+      }
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        btn.classList.remove('ring-2', 'ring-amber-300', 'scale-110');
+      });
+      if (activeBtn) {
+        activeBtn.classList.add('ring-2', 'ring-amber-300', 'scale-110');
+      }
+    }
+
+    function setToolMode(mode) {
+      state.toolMode = mode;
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        if (btn.dataset.tool === mode) {
+          btn.className = 'tool-btn px-3 py-1.5 rounded-xl bg-amber-300 text-slate-950 font-bold text-xs shadow cursor-pointer';
+        } else {
+          btn.className = 'tool-btn px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-slate-800 border border-pink-200/80 font-medium text-xs cursor-pointer';
+        }
+      });
+    }
+
+    function saveUndoSnapshot() {
+      if (state.undoStack.length >= 20) {
+        state.undoStack.shift();
+      }
+      state.undoStack.push(paintCtx.getImageData(0, 0, LOGICAL_SIZE, LOGICAL_SIZE));
+    }
+
+    function restoreUndoSnapshot() {
+      if (state.undoStack.length === 0) return;
+      const previous = state.undoStack.pop();
+      paintCtx.putImageData(previous, 0, 0);
+      renderColoringPad();
+    }
+
+    function resetColoringPad(saveHistory = true) {
+      if (saveHistory) {
+        saveUndoSnapshot();
+      }
+      baseCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+      baseCtx.save();
+      daturaGeo.allClickableParts.forEach(part => {
+        baseCtx.fillStyle = part.defaultFill;
+        baseCtx.fill(part.path);
+      });
+      baseCtx.restore();
+
+      paintCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+      renderColoringPad();
+    }
+
+    function drawFrontDaturaLineArt(ctx) {
+      const { cx, cy, radius, petals, throat, centerCore } = daturaGeo;
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      
+
+      // เส้นร่างชั้นนอกสีเข้มคมชัดเพื่อตัดกับพื้นหลังสว่างพาสเทลและสีระบาย
+      petals.forEach(pt => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.92)';
+        ctx.shadowBlur = 8;
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 6.5;
+        ctx.stroke(pt.path);
+        ctx.restore();
+
+        ctx.strokeStyle = '#be185d';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(pt.baseAngle) * 42, cy + Math.sin(pt.baseAngle) * 42);
+        ctx.lineTo(pt.tipX, pt.tipY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 3.5;
+      ctx.stroke(throat);
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 5;
+      ctx.stroke(centerCore);
+
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI * 2) / 5 + 0.3;
+        const ax = cx + Math.cos(a) * 14;
+        const ay = cy + Math.sin(a) * 14;
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ax, ay, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function renderColoringPad() {
+      dCtx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+      dCtx.save();
+      dCtx.clip(daturaGeo.fullMask);
+      dCtx.drawImage(state.baseLayer, 0, 0);
+      dCtx.drawImage(state.paintLayer, 0, 0);
+      dCtx.restore();
+      drawFrontDaturaLineArt(dCtx);
+    }
+
+    function getDrawingCoords(e) {
+      const rect = drawingCanvas.getBoundingClientRect();
+      const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / Math.max(1, rect.width)) * LOGICAL_SIZE,
+        y: ((clientY - rect.top) / Math.max(1, rect.height)) * LOGICAL_SIZE
+      };
+    }
+
+    function applyBrushStroke(x1, y1, x2, y2) {
+      paintCtx.save();
+      paintCtx.clip(daturaGeo.fullMask);
+      paintCtx.globalCompositeOperation = state.toolMode === 'eraser' ? 'destination-out' : 'source-over';
+      paintCtx.strokeStyle = state.currentColor;
+      paintCtx.fillStyle = state.currentColor;
+      paintCtx.lineWidth = state.brushSize;
+      paintCtx.lineCap = 'round';
+      paintCtx.lineJoin = 'round';
+      paintCtx.beginPath();
+      paintCtx.moveTo(x1, y1);
+      paintCtx.lineTo(x2, y2);
+      paintCtx.stroke();
+      paintCtx.restore();
+      renderColoringPad();
+    }
+
+    function applyBucketFill(x, y) {
+      const parts = daturaGeo.allClickableParts;
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const part = parts[i];
+        if (paintCtx.isPointInPath(part.path, x, y)) {
+          saveUndoSnapshot();
+          paintCtx.save();
+          paintCtx.globalCompositeOperation = 'source-over';
+          paintCtx.fillStyle = state.currentColor;
+          paintCtx.fill(part.path);
+          paintCtx.restore();
+          renderColoringPad();
+          return;
+        }
+      }
+    }
+
+    function initColoringPad() {
+      drawingCanvas.width = LOGICAL_SIZE;
+      drawingCanvas.height = LOGICAL_SIZE;
+      state.baseLayer.width = LOGICAL_SIZE;
+      state.baseLayer.height = LOGICAL_SIZE;
+      state.paintLayer.width = LOGICAL_SIZE;
+      state.paintLayer.height = LOGICAL_SIZE;
+
+      if (colorGrid) {
+        colorGrid.innerHTML = '';
+        PALETTE_SWATCHES.forEach((hex, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `swatch-btn w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 shrink-0 rounded-full border-2 border-slate-700/75 transition transform hover:scale-110 cursor-pointer ${
+            idx === 0 ? 'ring-2 ring-amber-400 scale-110' : ''
+          }`;
+          btn.style.backgroundColor = hex;
+          btn.title = hex;
+          btn.addEventListener('click', () => {
+            selectColor(hex, btn);
+            if (state.toolMode === 'eraser') setToolMode('brush');
+          });
+          colorGrid.appendChild(btn);
+        });
+      }
+
+      selectColor(state.currentColor, colorGrid ? colorGrid.querySelector('.swatch-btn') : null);
+      setToolMode('brush');
+
+      if (brushSizeSlider) {
+        brushSizeSlider.value = String(state.brushSize);
+        brushSizeSlider.addEventListener('input', (e) => {
+          state.brushSize = parseInt(e.target.value, 10) || 20;
+        });
+      }
+
+      if (customColorInput) {
+        customColorInput.addEventListener('input', (e) => {
+          selectColor(e.target.value, null);
+          if (state.toolMode === 'eraser') setToolMode('brush');
+        });
+      }
+
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => setToolMode(btn.dataset.tool));
+      });
+
+      if (undoBtn) {
+        undoBtn.addEventListener('click', restoreUndoSnapshot);
+      }
+
+      if (resetPadBtn) {
+        resetPadBtn.addEventListener('click', () => resetColoringPad(true));
+      }
+
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', () => setZoomScale(state.zoom + 0.2));
+      }
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', () => setZoomScale(state.zoom - 0.2));
+      }
+      if (zoomResetBtn) {
+        zoomResetBtn.addEventListener('click', resetZoom);
+      }
+
+      // 1. คอมพิวเตอร์: ใช้ลูกกลิ้งเมาส์ (Mouse Wheel) ย่อ-ขยายดอกลำโพง
+      if (canvasViewport) {
+        canvasViewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.14 : -0.14;
+          setZoomScale(state.zoom + delta);
+        }, { passive: false });
+
+        // คอมพิวเตอร์: คลิกขวาหรือปุ่มกลางค้างแล้วลากเพื่อเลื่อนตำแหน่งดอกลำโพงตอนซูม
+        canvasViewport.addEventListener('contextmenu', (e) => e.preventDefault());
+        let isMousePanning = false;
+        let panStartX = 0;
+        let panStartY = 0;
+        let initialPanX = 0;
+        let initialPanY = 0;
+
+        canvasViewport.addEventListener('mousedown', (e) => {
+          if (e.button === 2 || e.button === 1) {
+            e.preventDefault();
+            isMousePanning = true;
+            state.isDrawing = false;
+            panStartX = e.clientX;
+            panStartY = e.clientY;
+            initialPanX = state.panX;
+            initialPanY = state.panY;
+          }
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isMousePanning) return;
+          const dx = e.clientX - panStartX;
+          const dy = e.clientY - panStartY;
+          const maxPan = 180 * state.zoom;
+          state.panX = Math.max(-maxPan, Math.min(maxPan, initialPanX + dx));
+          state.panY = Math.max(-maxPan, Math.min(maxPan, initialPanY + dy));
+          applyZoomTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+          isMousePanning = false;
+        });
+
+        // 2. โทรศัพท์ และ iPad: ใช้สองนิ้วจีบขยาย/ย่อ (Pinch-to-Zoom) และลากเลื่อนพร้อมกัน
+        let isTouchPinching = false;
+        let pinchStartMidX = 0;
+        let pinchStartMidY = 0;
+        let pinchStartPanX = 0;
+        let pinchStartPanY = 0;
+
+        const getTouchDistance = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const getTouchMidpoint = (t1, t2) => ({
+          x: (t1.clientX + t2.clientX) / 2,
+          y: (t1.clientY + t2.clientY) / 2
+        });
+
+        canvasViewport.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 2) {
+            e.preventDefault();
+            isTouchPinching = true;
+            state.isDrawing = false;
+            state.pinchStartDist = Math.max(1, getTouchDistance(e.touches[0], e.touches[1]));
+            state.pinchStartScale = state.zoom;
+            const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+            pinchStartMidX = mid.x;
+            pinchStartMidY = mid.y;
+            pinchStartPanX = state.panX;
+            pinchStartPanY = state.panY;
+          }
+        }, { passive: false });
+
+        canvasViewport.addEventListener('touchmove', (e) => {
+          if (isTouchPinching && e.touches.length === 2) {
+            e.preventDefault();
+            const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
+            const scaleRatio = currentDist / state.pinchStartDist;
+            const nextScale = Math.min(2.5, Math.max(0.75, Number((state.pinchStartScale * scaleRatio).toFixed(2))));
+
+            const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+            const maxPan = 180 * nextScale;
+            state.zoom = nextScale;
+            state.panX = Math.max(-maxPan, Math.min(maxPan, pinchStartPanX + (mid.x - pinchStartMidX)));
+            state.panY = Math.max(-maxPan, Math.min(maxPan, pinchStartPanY + (mid.y - pinchStartMidY)));
+            applyZoomTransform();
+          }
+        }, { passive: false });
+
+        canvasViewport.addEventListener('touchend', (e) => {
+          if (e.touches.length < 2) {
+            isTouchPinching = false;
+          }
+        });
+      }
+
+      drawingCanvas.addEventListener('pointerdown', (e) => {
+        if (e.button === 2 || e.button === 1 || !e.isPrimary) return;
+        e.preventDefault();
+        const pos = getDrawingCoords(e);
+        if (state.toolMode === 'fill') {
+          applyBucketFill(pos.x, pos.y);
+        } else {
+          saveUndoSnapshot();
+          state.isDrawing = true;
+          state.lastX = pos.x;
+          state.lastY = pos.y;
+          applyBrushStroke(pos.x, pos.y, pos.x + 0.1, pos.y + 0.1);
+        }
+      });
+
+      drawingCanvas.addEventListener('pointermove', (e) => {
+        if (!state.isDrawing || !e.isPrimary) return;
+        e.preventDefault();
+        const pos = getDrawingCoords(e);
+        applyBrushStroke(state.lastX, state.lastY, pos.x, pos.y);
+        state.lastX = pos.x;
+        state.lastY = pos.y;
+      });
+
+      window.addEventListener('pointerup', () => {
+        state.isDrawing = false;
+      });
+
+      resetColoringPad(false);
+    }
+    
+
+    sendToWallBtn.addEventListener('click', () => {
+      const dataUrl = drawingCanvas.toDataURL('image/png');
+      // ส่งขึ้นจอโปรเจกเตอร์แบบเรียลไทม์ทันที (ส่งปุ๊บ ขึ้นปั๊บ)
+      sendFlowerRealTime(dataUrl);
+      showToast('ส่งดอกลำโพงขึ้นจอโปรเจกเตอร์แล้ว! 🌸✨');
+
+      // เตรียมภาพดอกไม้สำหรับเล่นอนิเมชั่นในหน้าสุดท้าย
+      const img = new Image();
+      img.onload = () => {
+        state.savedFlowerImg = img;
+        state.memoryStartTime = performance.now();
+        showPage('memory');
+        startMemoryAnimation();
+      };
+      img.src = dataUrl;
+    });
+
+    // =========================================================================
+    // 5. หน้าความทรงจำ (Page 3): อนิเมชั่นเต็มจอ + น้องวัวสุ่มสีหน้าความสุข + ดอกไม้ลอย
+    // =========================================================================
+    const grainPatternCanvas = document.createElement('canvas');
+    grainPatternCanvas.width = 64;
+    grainPatternCanvas.height = 64;
+    const gCtx = grainPatternCanvas.getContext('2d');
+   
+
+    function drawFourPointStar(ctx, cx, cy, outerR, innerR, color, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / 4;
+        const x = cx + Math.cos(a) * r;
+        const y = cy + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawDreamyBubble(ctx, cx, cy, r, tintColor) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+      grad.addColorStop(0.55, tintColor);
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0.35)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      ctx.ellipse(cx - r * 0.34, cy - r * 0.34, r * 0.22, r * 0.11, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function startMemoryAnimation() {
+      if (state.memoryAnimId) cancelAnimationFrame(state.memoryAnimId);
+
+      const orbitingFlowers = Array.from({ length: 5 }, (_, idx) => ({
+        angle: (idx * Math.PI * 2) / 5,
+        speed: 0.36 + (idx % 3) * 0.08,
+        radiusX: 225 + (idx % 2) * 48,
+        radiusY: 155 + (idx % 3) * 32,
+        flowerSize: 21 + (idx % 3) * 4,
+        bobAmp: 6 + (idx % 3) * 3,
+        pulseFreq: 2.8 + (idx % 3) * 0.65,
+        pulseAmp: 0.22 + (idx % 2) * 0.08,
+        pulsePhase: idx * 1.25,
+        palette: AMBIENT_HAPPY_FLOWERS[idx % AMBIENT_HAPPY_FLOWERS.length]
+      }));
+
+      function renderFrame(now) {
+        const elapsed = (now - state.memoryStartTime) / 1000;
+        const w = (memoryCanvas.width = Math.max(1, window.innerWidth));
+        const h = (memoryCanvas.height = Math.max(1, window.innerHeight));
+        const minDim = Math.min(w, h);
+        const sceneScale = Math.max(0.68, Math.min(1.18, minDim / 740));
+
+        mCtx.clearRect(0, 0, w, h);
+
+        // 1. พื้นหลังพาสเทลสดใสฟุ้งละมุน + เนินหญ้า + ฟองสบู่ดาว 4 แฉก
+        const bgGrad = mCtx.createLinearGradient(0, 0, w * 0.9, h);
+        bgGrad.addColorStop(0, '#050816');
+        bgGrad.addColorStop(0.38, '#0f172a');
+        bgGrad.addColorStop(0.72, '#1a1438');
+        bgGrad.addColorStop(1, '#071b24');
+        mCtx.fillStyle = bgGrad;
+        mCtx.fillRect(0, 0, w, h);
+
+        mCtx.save();
+        const drawMemSoftAuraOrb = (cx, cy, r, cInner, cMid) => {
+          const g = mCtx.createRadialGradient(cx, cy, 0, cx, cy, r);
+          g.addColorStop(0, cInner);
+          g.addColorStop(0.55, cMid);
+          g.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          mCtx.fillStyle = g;
+          mCtx.beginPath();
+          mCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          mCtx.fill();
+        };
+
+        drawMemSoftAuraOrb(w * 0.2, h * 0.2, minDim * 0.56, 'rgba(99, 102, 241, 0.34)', 'rgba(99, 102, 241, 0.12)');
+        drawMemSoftAuraOrb(w * 0.82, h * 0.24, minDim * 0.56, 'rgba(236, 72, 153, 0.28)', 'rgba(236, 72, 153, 0.1)');
+        drawMemSoftAuraOrb(w * 0.5, h * 0.44, minDim * 0.54, 'rgba(56, 189, 248, 0.25)', 'rgba(56, 189, 248, 0.08)');
+
+        // พระจันทร์เสี้ยวส่องแสงนวลบนท้องฟ้าหน้าความทรงจำ
+        const memMoonX = w * 0.84;
+        const memMoonY = h * 0.14;
+        const memMoonR = Math.max(24, minDim * 0.044);
+        mCtx.save();
+        mCtx.shadowColor = 'rgba(254, 240, 138, 0.85)';
+        mCtx.shadowBlur = 30;
+        mCtx.fillStyle = '#fef9c3';
+        mCtx.beginPath();
+        mCtx.arc(memMoonX, memMoonY, memMoonR, 0, Math.PI * 2);
+        mCtx.fill();
+        mCtx.shadowBlur = 0;
+        mCtx.fillStyle = '#0f172a';
+        mCtx.beginPath();
+        mCtx.arc(memMoonX - memMoonR * 0.36, memMoonY - memMoonR * 0.22, memMoonR * 0.86, 0, Math.PI * 2);
+        mCtx.fill();
+        mCtx.restore();
+
+        // หมู่ดาวระยิบระยับบนท้องฟ้าหน้าความทรงจำ
+        for (let stIdx = 0; stIdx < 40; stIdx++) {
+          const sx = ((stIdx * 173.1) % 100) / 100 * w;
+          const sy = ((stIdx * 97.3) % 62) / 100 * h;
+          const sr = (stIdx % 3 === 0) ? 2.5 : 1.5;
+          const sAlpha = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * (2.0 + (stIdx % 4) * 0.5) + stIdx));
+          mCtx.fillStyle = stIdx % 4 === 0 ? `rgba(254, 240, 138, ${sAlpha})` : `rgba(255, 255, 255, ${sAlpha})`;
+          mCtx.beginPath();
+          mCtx.arc(sx, sy, sr, 0, Math.PI * 2);
+          mCtx.fill();
+        }
+
+        const grassGrad = mCtx.createLinearGradient(0, h * 0.68, 0, h);
+        grassGrad.addColorStop(0, 'rgba(6, 78, 59, 0)');
+        grassGrad.addColorStop(0.32, 'rgba(6, 95, 70, 0.72)');
+        grassGrad.addColorStop(0.7, 'rgba(4, 120, 87, 0.92)');
+        grassGrad.addColorStop(1, 'rgba(2, 44, 34, 0.98)');
+        mCtx.fillStyle = grassGrad;
+        mCtx.fillRect(0, h * 0.68, w, h * 0.32);
+        mCtx.restore();
+
+        // ยอดหญ้าพริ้วไหวด้านล่างเต็มจอ
+        mCtx.save();
+        mCtx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        mCtx.lineWidth = 3.2;
+        mCtx.lineCap = 'round';
+        const grassStep = Math.max(22, Math.round(w / 34));
+        for (let gx = 10; gx <= w - 10; gx += grassStep) {
+          const sway = Math.sin(elapsed * 2.8 + gx * 0.04) * 12;
+          const gy = h - Math.min(72, h * 0.09) + Math.sin(gx * 0.02) * 10;
+          mCtx.beginPath();
+          mCtx.moveTo(gx, gy + 26);
+          mCtx.quadraticCurveTo(gx + sway * 0.5, gy + 8, gx + sway, gy - 12);
+          mCtx.stroke();
+        }
+        mCtx.restore();
+
+        // รางรถไฟและขบวนรถไฟโทนกลางคืนขนาดใหญ่ขับผ่านด้านหลังน้องวัว
+        const memTrainScale = Math.max(1.15, Math.min(2.1, Math.max(w / 920, h / 680) * 1.38));
+        const memTrackY = h - Math.min(138, h * 0.16);
+        mCtx.save();
+        const memTieSpacing = Math.max(26, Math.round(32 * memTrainScale));
+        const memTieScroll = (elapsed * 145 * memTrainScale) % memTieSpacing;
+        mCtx.fillStyle = 'rgba(30, 27, 75, 0.92)';
+        for (let tx = -memTieSpacing * 2 + memTieScroll; tx <= w + memTieSpacing * 2; tx += memTieSpacing) {
+          mCtx.beginPath();
+          mCtx.roundRect(tx - 8 * memTrainScale, memTrackY - 3 * memTrainScale, 16 * memTrainScale, 18 * memTrainScale, 5 * memTrainScale);
+          mCtx.fill();
+        }
+
+        mCtx.strokeStyle = 'rgba(129, 140, 248, 0.72)';
+        mCtx.lineWidth = Math.max(4, 5 * memTrainScale);
+        mCtx.beginPath();
+        mCtx.moveTo(-40, memTrackY);
+        mCtx.lineTo(w + 40, memTrackY);
+        mCtx.moveTo(-40, memTrackY + 12 * memTrainScale);
+        mCtx.lineTo(w + 40, memTrackY + 12 * memTrainScale);
+        mCtx.stroke();
+
+        mCtx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        mCtx.lineWidth = Math.max(2, 2.4 * memTrainScale);
+        mCtx.beginPath();
+        mCtx.moveTo(-40, memTrackY + 6 * memTrainScale);
+        mCtx.lineTo(w + 40, memTrackY + 6 * memTrainScale);
+        mCtx.stroke();
+
+        const memGleamX = w + 240 - ((elapsed * 320 * memTrainScale) % (w + 480));
+        mCtx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+        mCtx.lineWidth = Math.max(3.5, 4 * memTrainScale);
+        mCtx.beginPath();
+        mCtx.moveTo(memGleamX + 82 * memTrainScale, memTrackY);
+        mCtx.lineTo(memGleamX, memTrackY);
+        mCtx.stroke();
+
+        const memCarriageStep = 82 * memTrainScale;
+        const memTrainTotalLen = memCarriageStep * 5 + 88 * memTrainScale;
+        const memCycleSpan = w + memTrainTotalLen + 260 * memTrainScale;
+        const memCycleProgress = (elapsed * 145 * memTrainScale) % memCycleSpan;
+        const memTrainHeadX = (w + 130 * memTrainScale) - memCycleProgress;
+        const memTrainBodyY = memTrackY - 38 * memTrainScale;
+        const memChugBob = Math.abs(Math.sin(elapsed * 8.5)) * -2.6 * memTrainScale;
+
+        const memCarriageThemes = [
+          { top: '#4c1d95', mid: '#2e1065', roof: '#a855f7', glow: 'rgba(192, 132, 252, 0.45)' },
+          { top: '#1e3a8a', mid: '#172554', roof: '#38bdf8', glow: 'rgba(56, 189, 248, 0.45)' },
+          { top: '#065f46', mid: '#022c22', roof: '#34d399', glow: 'rgba(52, 211, 153, 0.45)' },
+          { top: '#831843', mid: '#500724', roof: '#f472b6', glow: 'rgba(244, 114, 182, 0.45)' },
+          { top: '#312e81', mid: '#1e1b4b', roof: '#818cf8', glow: 'rgba(129, 140, 248, 0.45)' }
+        ];
+
+        mCtx.translate(memTrainHeadX, memTrainBodyY + memChugBob);
+        mCtx.scale(memTrainScale, memTrainScale);
+
+        // ควันรูปปุยเมฆนุ่มๆ ลอยขึ้นสะท้อนแสงจันทร์
+        for (let s = 0; s < 5; s++) {
+          const puffProgress = (elapsed * 0.5 + s * 0.26) % 1.35;
+          const puffX = 32 + puffProgress * 62;
+          const puffY = -28 - puffProgress * 34 - Math.sin(elapsed * 2.0 + s) * 4;
+          const puffR = (8 + puffProgress * 10) * Math.max(0.3, 1 - puffProgress * 0.58);
+          mCtx.fillStyle = `rgba(226, 232, 240, ${Math.max(0, (1 - puffProgress * 0.72) * 0.52)})`;
+          mCtx.beginPath();
+          mCtx.arc(puffX, puffY, puffR, 0, Math.PI * 2);
+          mCtx.arc(puffX + puffR * 0.65, puffY + 2, puffR * 0.72, 0, Math.PI * 2);
+          mCtx.fill();
+        }
+
+        // ตู้โดยสารทรงโค้งมนโทนกลางคืน 5 ตู้
+        for (let c = 0; c < 5; c++) {
+          const offX = 88 + c * 82;
+          const theme = memCarriageThemes[c % memCarriageThemes.length];
+
+          mCtx.strokeStyle = '#64748b';
+          mCtx.lineWidth = 3.5;
+          mCtx.lineCap = 'round';
+          mCtx.beginPath();
+          mCtx.moveTo(offX - 12, 23);
+          mCtx.lineTo(offX + 2, 23);
+          mCtx.stroke();
+
+          const cGrad = mCtx.createLinearGradient(offX, 2, offX, 32);
+          cGrad.addColorStop(0, theme.top);
+          cGrad.addColorStop(1, theme.mid);
+
+          mCtx.save();
+          mCtx.shadowColor = theme.glow;
+          mCtx.shadowBlur = 14;
+          mCtx.fillStyle = cGrad;
+          mCtx.strokeStyle = 'rgba(226, 232, 240, 0.75)';
+          mCtx.lineWidth = 2.4;
+          mCtx.beginPath();
+          mCtx.roundRect(offX, 3, 72, 29, 13);
+          mCtx.fill();
+          mCtx.stroke();
+          mCtx.restore();
+
+          mCtx.fillStyle = theme.roof;
+          mCtx.beginPath();
+          mCtx.roundRect(offX + 6, -1, 60, 6, 4);
+          mCtx.fill();
+
+          mCtx.save();
+          mCtx.fillStyle = '#fef08a';
+          mCtx.shadowColor = 'rgba(253, 224, 71, 0.85)';
+          mCtx.shadowBlur = 8;
+          mCtx.strokeStyle = 'rgba(254, 249, 195, 0.8)';
+          mCtx.lineWidth = 1.2;
+          [offX + 12, offX + 30, offX + 48].forEach(wx => {
+            mCtx.beginPath();
+            mCtx.roundRect(wx, 9, 13, 11, 5.5);
+            mCtx.fill();
+            mCtx.stroke();
+          });
+          mCtx.restore();
+
+          const wheelRot = -elapsed * 3.8;
+          [offX + 18, offX + 54].forEach(wx => {
+            mCtx.save();
+            mCtx.translate(wx, 33);
+            mCtx.rotate(wheelRot);
+            mCtx.fillStyle = '#1e293b';
+            mCtx.strokeStyle = '#cbd5e1';
+            mCtx.lineWidth = 1.8;
+            mCtx.beginPath();
+            mCtx.arc(0, 0, 6.8, 0, Math.PI * 2);
+            mCtx.fill();
+            mCtx.stroke();
+            mCtx.fillStyle = '#fde047';
+            mCtx.beginPath();
+            mCtx.arc(0, 0, 2.2, 0, Math.PI * 2);
+            mCtx.fill();
+            mCtx.restore();
+          });
+        }
+
+        // หัวรถจักรทรงโค้งมนโทนกลางคืน
+        const locoGrad = mCtx.createLinearGradient(0, -14, 0, 32);
+        locoGrad.addColorStop(0, '#701a75');
+        locoGrad.addColorStop(0.55, '#4c1d95');
+        locoGrad.addColorStop(1, '#2e1065');
+
+        mCtx.save();
+        mCtx.shadowColor = 'rgba(244, 114, 182, 0.55)';
+        mCtx.shadowBlur = 16;
+        mCtx.fillStyle = locoGrad;
+        mCtx.strokeStyle = 'rgba(244, 114, 182, 0.85)';
+        mCtx.lineWidth = 2.6;
+        mCtx.beginPath();
+        mCtx.roundRect(0, 1, 78, 31, [20, 10, 10, 15]);
+        mCtx.fill();
+        mCtx.stroke();
+        mCtx.restore();
+
+        mCtx.fillStyle = '#312e81';
+        mCtx.strokeStyle = 'rgba(199, 210, 254, 0.8)';
+        mCtx.lineWidth = 2.2;
+        mCtx.beginPath();
+        mCtx.roundRect(42, -13, 32, 17, [10, 10, 4, 4]);
+        mCtx.fill();
+        mCtx.stroke();
+
+        mCtx.fillStyle = '#fef08a';
+        mCtx.beginPath();
+        mCtx.roundRect(48, -9, 18, 9, 4.5);
+        mCtx.fill();
+
+        mCtx.fillStyle = '#0284c7';
+        mCtx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
+        mCtx.lineWidth = 2;
+        mCtx.beginPath();
+        mCtx.roundRect(16, -11, 12, 13, 5);
+        mCtx.fill();
+        mCtx.stroke();
+
+        mCtx.save();
+        const memBeamGrad = mCtx.createLinearGradient(0, 17, -145, 17);
+        memBeamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.88)');
+        memBeamGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        mCtx.fillStyle = memBeamGrad;
+        mCtx.beginPath();
+        mCtx.moveTo(0, 11);
+        mCtx.lineTo(-145, -18);
+        mCtx.lineTo(-145, 52);
+        mCtx.lineTo(0, 23);
+        mCtx.closePath();
+        mCtx.fill();
+        mCtx.restore();
+
+        mCtx.fillStyle = '#fef9c3';
+        mCtx.shadowColor = '#fde047';
+        mCtx.shadowBlur = 22;
+        mCtx.beginPath();
+        mCtx.arc(1, 17, 6.5, 0, Math.PI * 2);
+        mCtx.fill();
+        mCtx.shadowBlur = 0;
+
+        const locoWheelRot = -elapsed * 4.0;
+        [18, 56].forEach(wx => {
+          mCtx.save();
+          mCtx.translate(wx, 33);
+          mCtx.rotate(locoWheelRot);
+          mCtx.fillStyle = '#1e293b';
+          mCtx.strokeStyle = '#e2e8f0';
+          mCtx.lineWidth = 2;
+          mCtx.beginPath();
+          mCtx.arc(0, 0, 7.8, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.stroke();
+          mCtx.fillStyle = '#fde047';
+          mCtx.beginPath();
+          mCtx.arc(0, 0, 2.6, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.restore();
+        });
+        mCtx.restore();
+
+        // ฟองสบู่โปร่งแสง + ดาว 4 แฉกลอยขยับ
+        // ฟองสบู่โปร่งแสง + ดาว 4 แฉกลอยขยับแบบโปร่งสบายตา
+        const memBubbles = [
+          { xR: 0.14, yR: 0.24, rR: 0.044, tint: 'rgba(244, 114, 182, 0.28)', starColor: '#fb923c', dx: 14, dy: 10, phase: 0.2, freq: 1.7 },
+          { xR: 0.85, yR: 0.27, rR: 0.04, tint: 'rgba(167, 243, 208, 0.30)', starColor: '#fde047', dx: 12, dy: 12, phase: 1.8, freq: 1.6 },
+          { xR: 0.84, yR: 0.62, rR: 0.038, tint: 'rgba(192, 132, 252, 0.26)', starColor: '#34d399', dx: 12, dy: 10, phase: 4.6, freq: 1.7 }
+        ];
+        memBubbles.forEach((b, idx) => {
+          const bx = b.xR * w + Math.sin(elapsed * b.freq + b.phase) * b.dx;
+          const by = b.yR * h + Math.cos(elapsed * (b.freq * 0.9) + b.phase) * b.dy;
+          const r = minDim * b.rR * (1 + Math.sin(elapsed * 3.1 + idx) * 0.05);
+          drawDreamyBubble(mCtx, bx, by, r, b.tint);
+          drawFourPointStar(mCtx, bx, by, r * 0.36, r * 0.09, b.starColor, 0.8);
+        });
+        // ดอกไม้เล็กๆ ลอยทั่วหน้าจอสื่อถึงความสุข พร้อมจังหวะขยับขยาย-ย่อลดแบบมีชีวิตชีวา
+        for (let i = 0; i < orbitingFlowers.length; i++) {
+          const ofl = orbitingFlowers[i];
+          const curAngle = ofl.angle + elapsed * ofl.speed;
+          const spreadX = w * (0.36 + (i % 2) * 0.07);
+          const spreadY = h * (0.30 + (i % 2) * 0.08);
+          const fx = w * 0.5 + Math.cos(curAngle) * spreadX + Math.sin(elapsed * 1.3 + i) * (w * 0.04);
+          const fy = h * 0.48 + Math.sin(curAngle * 0.85 + i) * spreadY + Math.cos(elapsed * 1.9 + i) * (ofl.bobAmp * 1.4);
+          const fRot = Math.sin(elapsed * 1.8 + i) * 0.3 + curAngle * 0.25;
+          const pulseScale = 1 + Math.sin(elapsed * ofl.pulseFreq + ofl.pulsePhase) * ofl.pulseAmp;
+          drawMiniHappyFlower(mCtx, fx, fy, ofl.flowerSize * sceneScale * pulseScale, fRot, ofl.palette, 0.88);
+        }
+
+        // 2. น้องวัวตัวกลมปุ๊กปิ๊กขยับดุ๊กดิ๊ก เอียงซ้ายขวา กระดิกหู และยืดหยุ่นดีใจสุดๆ
+        const isCompactScreen = w < 640 || h < 540;
+        const cowX = w / 2 + Math.sin(elapsed * 2.2) * 18 * sceneScale;
+        const cowBaseY = isCompactScreen
+          ? h - Math.min(185, h * 0.25)
+          : h - Math.min(220, h * 0.27);
+        const wiggleAngle = Math.sin(elapsed * 4.6) * 0.11;
+        const bounceY = Math.abs(Math.sin(elapsed * 4.6)) * -18 * sceneScale;
+        const squishX = 1 + Math.cos(elapsed * 9.2) * 0.045;
+        const squishY = 1 - Math.cos(elapsed * 9.2) * 0.045;
+        const earFlutter = Math.sin(elapsed * 9.5) * 0.24;
+
+        
+
+        mCtx.save();
+        mCtx.translate(cowX, cowBaseY + bounceY);
+        mCtx.scale(sceneScale * squishX, sceneScale * squishY);
+        mCtx.rotate(wiggleAngle);
+
+        // เงาใต้ตัวน้องวัว
+        mCtx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+        mCtx.beginPath();
+        mCtx.ellipse(0, 135 - bounceY / sceneScale, 122, 22, 0, 0, Math.PI * 2);
+        mCtx.fill();
+
+        // หูกลมซ้าย-ขวา กระดิกดุ๊กดิ๊ก
+        mCtx.fillStyle = '#e2e8f0';
+        mCtx.beginPath();
+        mCtx.ellipse(-118, -72, 34, 20, -0.45 + earFlutter, 0, Math.PI * 2);
+        mCtx.ellipse(118, -72, 34, 20, 0.45 - earFlutter, 0, Math.PI * 2);
+        mCtx.fill();
+
+        // เขาเล็กๆ สีน้ำตาลนวลทั้งสองข้าง
+        mCtx.fillStyle = '#b48a64';
+        mCtx.beginPath();
+        mCtx.moveTo(-66, -108);
+        mCtx.quadraticCurveTo(-55, -148, -42, -116);
+        mCtx.closePath();
+        mCtx.fill();
+
+        mCtx.beginPath();
+        mCtx.moveTo(66, -108);
+        mCtx.quadraticCurveTo(55, -148, 42, -116);
+        mCtx.closePath();
+        mCtx.fill();
+
+        // ลำตัวกลมโตสีขาวนวลพร้อมแสงเงาฟุ้งๆ
+        const bodyGrad = mCtx.createRadialGradient(-35, -45, 20, 0, 0, 155);
+        bodyGrad.addColorStop(0, '#ffffff');
+        bodyGrad.addColorStop(0.68, '#e2e8f0');
+        bodyGrad.addColorStop(1, '#cbd5e1');
+        mCtx.fillStyle = bodyGrad;
+        mCtx.beginPath();
+        mCtx.ellipse(0, 8, 138, 128, 0, 0, Math.PI * 2);
+        mCtx.fill();
+
+        // ลายจุดวัวสีเทาละมุนรอบตัวน้องวัว
+        mCtx.fillStyle = 'rgba(71, 85, 105, 0.82)';
+        mCtx.beginPath();
+        mCtx.ellipse(-52, -32, 34, 22, -0.25, 0, Math.PI * 2);
+        mCtx.fill();
+        mCtx.beginPath();
+        mCtx.ellipse(56, -70, 28, 16, 0.35, 0, Math.PI * 2);
+        mCtx.fill();
+        mCtx.beginPath();
+        mCtx.ellipse(66, 12, 24, 22, 0.2, 0, Math.PI * 2);
+        mCtx.fill();
+        mCtx.beginPath();
+        mCtx.ellipse(-18, 68, 30, 18, 0.15, 0, Math.PI * 2);
+        mCtx.fill();
+
+        // สุ่มเปลี่ยนสีหน้าน้องวัวสุดแฮปปี้ (ยิ้มตาหยี, ตาเป็นประกายดาว, ตาหัวใจ, หัวเราะร่าเริง, ขยิบตาวิบวับ)
+        const expr = currentMemoryExpression;
+        const pulseGlow = 1 + Math.sin(elapsed * 6) * 0.08;
+
+        // คิ้วโค้งอารมณ์ดี
+        mCtx.strokeStyle = '#334155';
+        mCtx.lineWidth = 3.2;
+        mCtx.lineCap = 'round';
+        mCtx.beginPath();
+        mCtx.moveTo(-62, -52);
+        mCtx.quadraticCurveTo(-48, -62, -34, -52);
+        mCtx.moveTo(34, -52);
+        mCtx.quadraticCurveTo(48, -62, 62, -52);
+        mCtx.stroke();
+
+        if (expr === 'bliss') {
+          mCtx.strokeStyle = '#0f172a';
+          mCtx.lineWidth = 4.4;
+          mCtx.lineCap = 'round';
+          [-48, 48].forEach(ex => {
+            mCtx.beginPath();
+            mCtx.arc(ex, -27, 12.5, Math.PI * 1.12, Math.PI * 1.88);
+            mCtx.stroke();
+          });
+        } else if (expr === 'starry') {
+          [-48, 48].forEach(ex => {
+            mCtx.save();
+            mCtx.translate(ex, -32);
+            mCtx.scale(pulseGlow, pulseGlow);
+            mCtx.fillStyle = '#0f172a';
+            mCtx.beginPath();
+            mCtx.arc(0, 0, 13.5, 0, Math.PI * 2);
+            mCtx.fill();
+            drawFourPointStar(mCtx, 0, 0, 11.5, 3.6, '#fde047', 1);
+            mCtx.restore();
+          });
+        } else if (expr === 'heartEyes') {
+          [-48, 48].forEach(ex => {
+            mCtx.save();
+            mCtx.translate(ex, -31);
+            mCtx.scale(pulseGlow * 1.05, pulseGlow * 1.05);
+            mCtx.fillStyle = '#ec4899';
+            mCtx.shadowColor = 'rgba(244, 114, 182, 0.7)';
+            mCtx.shadowBlur = 10;
+            mCtx.beginPath();
+            mCtx.moveTo(0, 9);
+            mCtx.bezierCurveTo(-15, -2, -15, -14, 0, -6);
+            mCtx.bezierCurveTo(15, -14, 15, -2, 0, 9);
+            mCtx.fill();
+            mCtx.restore();
+          });
+        } else if (expr === 'laugh') {
+          mCtx.strokeStyle = '#0f172a';
+          mCtx.lineWidth = 4.2;
+          mCtx.lineCap = 'round';
+          mCtx.lineJoin = 'round';
+          mCtx.beginPath();
+          mCtx.moveTo(-58, -39);
+          mCtx.lineTo(-39, -31);
+          mCtx.lineTo(-58, -23);
+          mCtx.moveTo(58, -39);
+          mCtx.lineTo(39, -31);
+          mCtx.lineTo(58, -23);
+          mCtx.stroke();
+        } else {
+          mCtx.fillStyle = '#0f172a';
+          mCtx.beginPath();
+          mCtx.arc(-48, -32, 11.5, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.fillStyle = '#ffffff';
+          mCtx.beginPath();
+          mCtx.arc(-51, -36, 4.2, 0, Math.PI * 2);
+          mCtx.arc(-44, -28, 2.2, 0, Math.PI * 2);
+          mCtx.fill();
+
+          mCtx.strokeStyle = '#0f172a';
+          mCtx.lineWidth = 4.4;
+          mCtx.lineCap = 'round';
+          mCtx.beginPath();
+          mCtx.arc(48, -27, 12.5, Math.PI * 1.12, Math.PI * 1.88);
+          mCtx.stroke();
+        }
+
+        // แก้มชมพูระเรื่อสดใสยิ่งขึ้น + ขีดแก้มน่ารัก
+        mCtx.fillStyle = 'rgba(244, 114, 182, 0.82)';
+        mCtx.beginPath();
+        mCtx.ellipse(-66, -15, 16, 9, 0, 0, Math.PI * 2);
+        mCtx.ellipse(66, -15, 16, 9, 0, 0, Math.PI * 2);
+        mCtx.fill();
+
+        mCtx.strokeStyle = 'rgba(219, 39, 119, 0.65)';
+        mCtx.lineWidth = 2;
+        mCtx.beginPath();
+        mCtx.moveTo(-71, -17);
+        mCtx.lineTo(-68, -12);
+        mCtx.moveTo(-63, -17);
+        mCtx.lineTo(-60, -12);
+        mCtx.moveTo(61, -17);
+        mCtx.lineTo(64, -12);
+        mCtx.moveTo(69, -17);
+        mCtx.lineTo(72, -12);
+        mCtx.stroke();
+
+        // ปากยิ้มกว้างหัวเราะร่าเริงแบบอ้าปากยิ้มแฉ่งหรือปากแมวแสนสุข
+        if (expr === 'laugh' || expr === 'heartEyes' || expr === 'starry') {
+          mCtx.fillStyle = '#e11d48';
+          mCtx.strokeStyle = '#1e293b';
+          mCtx.lineWidth = 3.2;
+          mCtx.beginPath();
+          mCtx.arc(0, -24, 17, 0.05 * Math.PI, 0.95 * Math.PI);
+          mCtx.closePath();
+          mCtx.fill();
+          mCtx.stroke();
+
+          mCtx.fillStyle = '#fda4af';
+          mCtx.beginPath();
+          mCtx.ellipse(0, -13, 9, 5, 0, 0, Math.PI * 2);
+          mCtx.fill();
+        } else {
+          mCtx.strokeStyle = '#1e293b';
+          mCtx.lineWidth = 3.6;
+          mCtx.lineCap = 'round';
+          mCtx.beginPath();
+          mCtx.arc(-9, -22, 9, 0.1 * Math.PI, 0.92 * Math.PI);
+          mCtx.stroke();
+          mCtx.beginPath();
+          mCtx.arc(9, -22, 9, 0.08 * Math.PI, 0.9 * Math.PI);
+          mCtx.stroke();
+        }
+
+        // 3. อนิเมชั่นดอกลำโพงที่วาด: ค่อยๆ บาน (0-1.4s) -> ลอยลงมาติดตรงหัวน้องวัว (1.4-3.0s) -> ติดบนหัวน้องวัว
+        if (state.savedFlowerImg) {
+          let flowerX = 0;
+          let flowerY = -260;
+          let flowerScale = 1.08;
+          let flowerRot = 0.08;
+
+          if (elapsed < 1.4) {
+            const t = elapsed / 1.4;
+            const easeOut = 1 - Math.pow(1 - t, 3);
+            flowerX = 0;
+            flowerY = -270;
+            flowerScale = 0.2 + easeOut * 1.15;
+            flowerRot = (1 - easeOut) * -1.2;
+          } else if (elapsed < 3.0) {
+            const t = (elapsed - 1.4) / 1.6;
+            const easeInOut = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            flowerX = Math.sin(t * Math.PI * 2) * 32 * (1 - t);
+            flowerY = -270 + easeInOut * 145;
+            flowerScale = 1.35 - easeInOut * 0.27;
+            flowerRot = Math.sin(t * Math.PI) * 0.25;
+          } else {
+            flowerX = 0;
+            flowerY = -125;
+            flowerScale = 1.08;
+            flowerRot = 0.08;
+          }
+
+          mCtx.save();
+          mCtx.translate(flowerX, flowerY);
+          mCtx.rotate(flowerRot);
+          mCtx.scale(flowerScale, flowerScale);
+
+          mCtx.shadowColor = 'rgba(244, 114, 182, 0.95)';
+          mCtx.shadowBlur = 32;
+          mCtx.drawImage(state.savedFlowerImg, -92, -92, 184, 184);
+          mCtx.restore();
+        }
+
+        mCtx.restore();
+
+        
+        // 5. Film Grain ละมุนฟุ้งเหมือนอยู่ในความฝัน
+        const pat = mCtx.createPattern(grainPatternCanvas, 'repeat');
+        if (pat) {
+          mCtx.fillStyle = pat;
+          mCtx.fillRect(0, 0, w, h);
+        }
+
+        mCtx.fillStyle = 'rgba(254, 240, 138, 0.75)';
+        mCtx.font = '500 15px Prompt, sans-serif';
+        mCtx.textAlign = 'right';
+        mCtx.fillText('หัวลำโพง : จากทุ่งสู่ทาง', w - 24, h - 22);
+
+        state.memoryAnimId = requestAnimationFrame(renderFrame);
+      }
+
+      state.memoryAnimId = requestAnimationFrame(renderFrame);
+    }
+
+    // สร้างภาพความทรงจำใส่กรอบตามอุปกรณ์ที่เปิดใช้งาน (โทรศัพท์ / ไอแพด / คอมพิวเตอร์)
+    function detectDeviceFrameProfile() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const ua = navigator.userAgent || '';
+      const isIPad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isMobile = /iPhone|Android.*Mobile|Windows Phone/i.test(ua) || vw < 640;
+
+      if (isMobile && !isIPad) {
+        return {
+          key: 'mobile',
+          label: 'กรอบภาพความทรงจำ🐮🌸',
+          width: 1080,
+          height: 1920,
+          padX: 68,
+          padTop: 265,
+          padBottom: 345
+        };
+      }
+      if (isIPad || (vw >= 640 && vw <= 1180 && vh > vw * 0.85)) {
+        return {
+          key: 'ipad',
+          label: 'กรอบภาพความทรงจำ💖🐄',
+          width: 1536,
+          height: 2048,
+          padX: 96,
+          padTop: 285,
+          padBottom: 365
+        };
+      }
+      return {
+        key: 'desktop',
+        label: 'กรอบภาพความทรงจำ🤩🎞️',
+        width: 1920,
+        height: 1080,
+        padX: 140,
+        padTop: 175,
+        padBottom: 215
+      };
+    }
+
+    function wrapCanvasTextLines(ctx, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let currentLine = '';
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = currentLine ? `${currentLine} ${words[i]}` : words[i];
+        if (ctx.measureText(testLine).width <= maxWidth) {
+          currentLine = testLine;
+        } else {
+          if (currentLine) lines.push(currentLine);
+          if (ctx.measureText(words[i]).width > maxWidth) {
+            let chunk = '';
+            for (const ch of words[i]) {
+              if (ctx.measureText(chunk + ch).width <= maxWidth) {
+                chunk += ch;
+              } else {
+                if (chunk) lines.push(chunk);
+                chunk = ch;
+              }
+            }
+            currentLine = chunk;
+          } else {
+            currentLine = words[i];
+          }
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    function createFramedMemoryImage() {
+      const profile = detectDeviceFrameProfile();
+      const frameCanvas = document.createElement('canvas');
+      frameCanvas.width = profile.width;
+      frameCanvas.height = profile.height;
+      const fCtx = frameCanvas.getContext('2d');
+      const fw = frameCanvas.width;
+      const fh = frameCanvas.height;
+      const minDim = Math.min(fw, fh);
+
+      // 1. พื้นหลังออร่าพาสเทลสดใส + เนินหญ้า + ฟองสบู่ดาว 4 แฉก
+      const bgGrad = fCtx.createLinearGradient(0, 0, fw * 0.9, fh);
+      bgGrad.addColorStop(0, '#050816');
+      bgGrad.addColorStop(0.38, '#0f172a');
+      bgGrad.addColorStop(0.72, '#1a1438');
+      bgGrad.addColorStop(1, '#071b24');
+      fCtx.fillStyle = bgGrad;
+      fCtx.fillRect(0, 0, fw, fh);
+
+      const drawFrameAura = (cx, cy, r, cInner, cMid) => {
+        const g = fCtx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, cInner);
+        g.addColorStop(0.55, cMid);
+        g.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        fCtx.fillStyle = g;
+        fCtx.beginPath();
+        fCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        fCtx.fill();
+      };
+
+      drawFrameAura(fw * 0.2, fh * 0.16, minDim * 0.65, 'rgba(99, 102, 241, 0.35)', 'rgba(99, 102, 241, 0.12)');
+      drawFrameAura(fw * 0.84, fh * 0.22, minDim * 0.65, 'rgba(236, 72, 153, 0.28)', 'rgba(236, 72, 153, 0.1)');
+      drawFrameAura(fw * 0.5, fh * 0.5, minDim * 0.6, 'rgba(56, 189, 248, 0.25)', 'rgba(56, 189, 248, 0.08)');
+
+      const grassGrad = fCtx.createLinearGradient(0, fh * 0.76, 0, fh);
+      grassGrad.addColorStop(0, 'rgba(6, 78, 59, 0)');
+      grassGrad.addColorStop(0.35, 'rgba(6, 95, 70, 0.72)');
+      grassGrad.addColorStop(0.75, 'rgba(4, 120, 87, 0.92)');
+      grassGrad.addColorStop(1, 'rgba(2, 44, 34, 0.98)');
+      fCtx.fillStyle = grassGrad;
+      fCtx.fillRect(0, fh * 0.76, fw, fh * 0.24);
+
+      drawDreamyBubble(fCtx, fw * 0.12, fh * 0.13, minDim * 0.085, 'rgba(244, 114, 182, 0.45)');
+      drawFourPointStar(fCtx, fw * 0.12, fh * 0.13, minDim * 0.032, minDim * 0.008, '#fb923c', 0.9);
+      drawDreamyBubble(fCtx, fw * 0.88, fh * 0.14, minDim * 0.075, 'rgba(167, 243, 208, 0.5)');
+      drawFourPointStar(fCtx, fw * 0.88, fh * 0.14, minDim * 0.028, minDim * 0.007, '#fde047', 0.9);
+
+      // กรอบเส้นประด้านนอกสไตล์การ์ดความทรงจำ
+      fCtx.save();
+      fCtx.strokeStyle = 'rgba(244, 114, 182, 0.55)';
+      fCtx.lineWidth = 6;
+      fCtx.setLineDash([18, 12]);
+      fCtx.beginPath();
+      fCtx.roundRect(28, 28, fw - 56, fh - 56, 48);
+      fCtx.stroke();
+      fCtx.restore();
+
+      // 2. ช่องวางภาพถ่ายตรงกลางกรอบ (Crop ให้พอดีสัดส่วนโดยไม่บิดเบี้ยว)
+      const slotX = profile.padX;
+      const slotY = profile.padTop;
+      const slotW = fw - profile.padX * 2;
+      const slotH = fh - profile.padTop - profile.padBottom;
+      const slotRadius = 36;
+
+      fCtx.save();
+      fCtx.shadowColor = 'rgba(244, 114, 182, 0.35)';
+      fCtx.shadowBlur = 32;
+      fCtx.shadowOffsetY = 12;
+      fCtx.fillStyle = '#ffffff';
+      fCtx.beginPath();
+      fCtx.roundRect(slotX - 10, slotY - 10, slotW + 20, slotH + 20, slotRadius + 6);
+      fCtx.fill();
+      fCtx.restore();
+
+      fCtx.save();
+      fCtx.beginPath();
+      fCtx.roundRect(slotX, slotY, slotW, slotH, slotRadius);
+      fCtx.clip();
+
+      const srcW = Math.max(1, memoryCanvas.width);
+      const srcH = Math.max(1, memoryCanvas.height);
+      const scale = Math.max(slotW / srcW, slotH / srcH);
+      const drawW = srcW * scale;
+      const drawH = srcH * scale;
+      const drawX = slotX + (slotW - drawW) / 2;
+      const drawY = slotY + (slotH - drawH) / 2;
+      fCtx.drawImage(memoryCanvas, drawX, drawY, drawW, drawH);
+
+      // วางดอกไม้ที่ผู้เล่นวาดประดับมุมล่างขวาของกรอบภาพ (ขยายใหญ่ชัดเจนพร้อมวงแสงขาวด้านหลัง)
+      if (state.savedFlowerImg) {
+        const badgeSize = Math.round(Math.min(slotW, slotH) * (profile.key === 'desktop' ? 0.30 : 0.31));
+        const badgeX = slotX + slotW - badgeSize - 22;
+        const badgeY = slotY + slotH - badgeSize - 22;
+        fCtx.save();
+        fCtx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        fCtx.beginPath();
+        fCtx.arc(badgeX + badgeSize / 2, badgeY + badgeSize / 2, badgeSize * 0.54, 0, Math.PI * 2);
+        fCtx.fill();
+
+        fCtx.shadowColor = 'rgba(244, 114, 182, 0.85)';
+        fCtx.shadowBlur = 24;
+        fCtx.drawImage(
+          state.savedFlowerImg,
+          badgeX,
+          badgeY,
+          badgeSize,
+          badgeSize
+        );
+        fCtx.restore();
+      }
+      fCtx.restore();
+
+      // เส้นขอบรอบรูปภาพด้านใน
+      fCtx.strokeStyle = '#f9a8d4';
+      fCtx.lineWidth = 6;
+      fCtx.beginPath();
+      fCtx.roundRect(slotX, slotY+30, slotW, slotH, slotRadius);
+      fCtx.stroke();
+
+      // 3. หัวข้อด้านบนกรอบ "หัวลำโพงจากทุ่งสู่ทาง" (คำนวณพิกัดซ้าย-ขวาเองเพื่อแก้บั๊ก iOS Safari เวลาข้อความมีอีโมจิ)
+      const drawCenteredCanvasText = (ctx, text, centerX, y, maxW) => {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const metrics = ctx.measureText(text);
+        const w = Math.min(maxW || fw, metrics.width);
+        ctx.fillText(text, centerX - w / 2, y, maxW);
+      };
+
+      const titleSize = profile.key === 'desktop' ? 56 : (profile.key === 'ipad' ? 72 : 58);
+      const subSize = profile.key === 'desktop' ? 24 : (profile.key === 'ipad' ? 30 : 25);
+      fCtx.save();
+      fCtx.fillStyle = '#fde047';
+      fCtx.font = `700 ${subSize}px Prompt, sans-serif`;
+      drawCenteredCanvasText(fCtx, 'HUA LAMPHONG : FROM PASTURE TO PROGRESS', fw / 2, slotY - titleSize - 44, slotW);
+
+      fCtx.fillStyle = '#ffffff';
+      fCtx.font = `800 ${titleSize}px Prompt, sans-serif`;
+      drawCenteredCanvasText(fCtx, 'หัวลำโพงจากทุ่งสู่ทาง 🌸', fw / 2, slotY - 46, slotW);
+      fCtx.restore();
+
+      // 4. ข้อความก้อนเมฆที่ระลึกและวันที่บันทึกด้านล่างกรอบ (คำนวณพิกัดกึ่งกลางเองไม่เบ้บน iOS Safari)
+      const quoteText = (memoryQuoteTh && memoryQuoteTh.textContent)
+        ? memoryQuoteTh.textContent.trim()
+        : 'ว้าวว~ ดอกลำโพงของพี่ ๆ สวยมากเลยค้าบ! 🥺🌷';
+      const nowStr = new Date().toLocaleDateString('th-TH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      const footerCenterY = slotY + slotH + (fh - (slotY + slotH)) * 0.48;
+      const pillW = fw - profile.padX * 2;
+      const quoteFontSize = profile.key === 'desktop' ? 32 : (profile.key === 'ipad' ? 40 : 33);
+      const dateFontSize = profile.key === 'desktop' ? 22 : (profile.key === 'ipad' ? 28 : 24);
+      const maxPillTextW = pillW - 64;
+
+      fCtx.save();
+      fCtx.font = `700 ${quoteFontSize}px Prompt, sans-serif`;
+      const wrappedLines = wrapCanvasTextLines(fCtx, quoteText, maxPillTextW).slice(0, 2);
+      const lineHeight = Math.round(quoteFontSize * 1.28);
+      const pillH = Math.max(
+        profile.key === 'desktop' ? 112 : 148,
+        wrappedLines.length * lineHeight + dateFontSize + 54
+      );
+
+      fCtx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+      fCtx.strokeStyle = '#f9a8d4';
+      fCtx.lineWidth = 5;
+      fCtx.beginPath();
+      fCtx.roundRect((fw - pillW) / 2, footerCenterY - pillH / 2, pillW, pillH, 38);
+      fCtx.fill();
+      fCtx.stroke();
+
+      fCtx.fillStyle = '#0f172a';
+      fCtx.font = `700 ${quoteFontSize}px Prompt, sans-serif`;
+
+      const totalContentH = wrappedLines.length * lineHeight + dateFontSize + 10;
+      let textCursorY = footerCenterY - totalContentH / 2 + lineHeight / 2;
+      wrappedLines.forEach(line => {
+        drawCenteredCanvasText(fCtx, line, fw / 2, textCursorY, maxPillTextW);
+        textCursorY += lineHeight;
+      });
+
+      fCtx.fillStyle = '#475569';
+      fCtx.font = `600 ${dateFontSize}px Prompt, sans-serif`;
+      drawCenteredCanvasText(fCtx, `บันทึกความทรงจำเมื่อ ${nowStr}`, fw / 2, textCursorY + 6, maxPillTextW);
+      fCtx.restore();
+
+      // ดาว 4 แฉกประดับมุมกรอบ
+      drawFourPointStar(fCtx, slotX - 18, slotY - 18, 28, 8, '#fbbf24', 0.95);
+      drawFourPointStar(fCtx, slotX + slotW + 18, slotY - 18, 26, 7, '#f472b6', 0.95);
+      drawFourPointStar(fCtx, slotX - 18, slotY + slotH + 18, 24, 7, '#34d399', 0.95);
+      drawFourPointStar(fCtx, slotX + slotW + 18, slotY + slotH + 18, 28, 8, '#38bdf8', 0.95);
+
+      return {
+        dataUrl: frameCanvas.toDataURL('image/png'),
+        profile
+      };
+    }
+
+    async function saveFramedImageToAlbum(dataUrl, filename) {
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], filename, { type: 'image/png' });
+
+        // รองรับ Web Share API (บน iPhone / iPad สามารถกด Save Image ลงอัลบั้มรูปภาพได้โดยตรง)
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'หัวลำโพงจากทุ่งสู่ทาง',
+              text: 'ภาพความทรงจำดอกลำโพงของฉัน 🌸'
+            });
+            return;
+          } catch (shareErr) {
+            // หากผู้ใช้ยกเลิก Share Sheet ให้ดาวน์โหลดไฟล์ลงเครื่องตามปกติ
+          }
+        }
+
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = blobUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+      } catch (err) {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    }
+
+    function openFramedPreviewModal(dataUrl, profileLabel) {
+      if (!framedPreviewModal || !framedPreviewImg) return;
+      framedPreviewImg.src = dataUrl;
+      if (framedDeviceBadge) {
+        framedDeviceBadge.textContent = 'กำลังปริ้นภาพโพลารอยด์... 📸✨';
+      }
+      if (polaroidEjectWrapper) {
+        polaroidEjectWrapper.classList.remove('animate-polaroid-eject');
+        void polaroidEjectWrapper.offsetWidth;
+        polaroidEjectWrapper.classList.add('animate-polaroid-eject');
+      }
+      framedPreviewModal.classList.remove('opacity-0', 'pointer-events-none');
+      framedPreviewModal.classList.add('opacity-100');
+
+      setTimeout(() => {
+        if (framedDeviceBadge) {
+          framedDeviceBadge.textContent = `${profileLabel} • บันทึกลงอัลบั้มแล้ว`;
+        }
+      }, 1450);
+    }
+
+    function closeFramedPreviewModal() {
+      if (!framedPreviewModal) return;
+      framedPreviewModal.classList.add('opacity-0', 'pointer-events-none');
+      framedPreviewModal.classList.remove('opacity-100');
+    }
+
+    // บันทึกภาพความทรงจำใส่กรอบลงอัลบั้ม
+    saveMemoryBtn.addEventListener('click', async () => {
+      try {
+        const { dataUrl, profile } = createFramedMemoryImage();
+        lastFramedDataUrl = dataUrl;
+        lastFramedFilename = `Hualamphong-${profile.key}-${Date.now()}.png`;
+        await saveFramedImageToAlbum(lastFramedDataUrl, lastFramedFilename);
+        openFramedPreviewModal(lastFramedDataUrl, profile.label);
+        showToast('นำภาพใส่กรอบและบันทึกลงอัลบั้มแล้ว! 📸✨');
+      } catch (err) {
+        showToast('ไม่สามารถบันทึกภาพอัตโนมัติได้ กรุณากดค้างที่รูปภาพเพื่อบันทึก');
+      }
+    });
+
+    if (downloadFramedAgainBtn) {
+      downloadFramedAgainBtn.addEventListener('click', async () => {
+        if (!lastFramedDataUrl) return;
+        await saveFramedImageToAlbum(lastFramedDataUrl, lastFramedFilename);
+        showToast('บันทึกรูปภาพลงอัลบั้มเรียบร้อยแล้ว! 🌸');
+      });
+    }
+
+    if (closeFramedModalBtn) {
+      closeFramedModalBtn.addEventListener('click', closeFramedPreviewModal);
+    }
+
+    if (doneFramedModalBtn) {
+      doneFramedModalBtn.addEventListener('click', closeFramedPreviewModal);
+    }
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toastMsg.classList.remove('opacity-0', '-translate-y-3');
+      toastMsg.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toastMsg.classList.remove('opacity-100', 'translate-y-0');
+        toastMsg.classList.add('opacity-0', '-translate-y-3');
+      }, 2800);
+    }
+
+    window.addEventListener('load', () => {
+      initColoringPad();
+      initCloudSync();
+      startSharedAuraGrassAnimation();
+      startIntroCowAnimation();
+    });
+  </script>
+</body>
+</html>
